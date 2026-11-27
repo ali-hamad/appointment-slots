@@ -12,3 +12,9 @@ The owner reviews every pull request. The **Test** check must pass before it can
 Please keep it simple: no runtime dependencies and no build step for the site itself, and keep every screen usable on a phone.
 
 If you copied this repository as a template for your own page, none of this applies to your copy.
+
+## How the repository is protected
+
+- Only the owner has write access. There are no other collaborators.
+- `main` requires a pull request and one approval, and the **Test** check must pass. The owner can still push directly. Force-pushes and deleting `main` are blocked.
+- Workflows from first-time or outside contributors do not run until the owner approves them, and workflows get read-only access by default.
