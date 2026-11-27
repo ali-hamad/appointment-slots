@@ -48,8 +48,16 @@ const meta = [
   logoPath && existsSync(`dist/${logoPath}`) ? `<link rel="icon" href="${esc(logoPath)}">` : '',
 ].filter(Boolean).join('\n  ');
 
+// One id for the HTML and the scripts, so a stale cached page can tell it is out of date (see ensureFresh).
+const buildId = (process.env.GITHUB_SHA || process.env.CF_PAGES_COMMIT_SHA || Date.now().toString(36)).slice(0, 12);
+writeFileSync('dist/src/build-id.js', `export const BUILD_ID = '${buildId}';\n`);
+for (const f of ['index.html', 'provider.html', 'setup.html']) {
+  const p = `dist/${f}`;
+  writeFileSync(p, readFileSync(p, 'utf8').replace('<meta name="build" content="dev">', `<meta name="build" content="${buildId}">`));
+}
+
 let html = readFileSync('dist/index.html', 'utf8');
 html = html.replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>`);
 html = html.replace('<!--og-->', meta);
 writeFileSync('dist/index.html', html);
-console.log(`Built dist/ (${tags.length} OG tags, base ${baseUrl || 'n/a'})`);
+console.log(`Built dist/ (build ${buildId}, ${tags.length} OG tags, base ${baseUrl || 'n/a'})`);

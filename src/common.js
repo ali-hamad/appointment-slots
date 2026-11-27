@@ -2,11 +2,29 @@
 import { en } from './locales/en.js';
 import { ar } from './locales/ar.js';
 import { fillTemplate, localized, hasText } from './messages.js';
+import { BUILD_ID } from './build-id.js';
 
 export const LOCALES = { en, ar };
 
 export function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
 export function safeSet(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } }export function safeDel(key) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
+
+/**
+ * GitHub Pages lets browsers cache a page for 10 minutes, so right after an update a visitor can get
+ * an old HTML file with new scripts (or the reverse). Every build stamps the HTML and the scripts with
+ * the same id; if they differ, refresh the cached files once and reload. Returns false when reloading.
+ */
+export async function ensureFresh() {
+  const pageBuild = document.querySelector('meta[name="build"]')?.content;
+  if (!pageBuild || pageBuild === BUILD_ID) return true;
+  const stamp = `${pageBuild}/${BUILD_ID}`;
+  try { if (sessionStorage.getItem('healed') === stamp) return true; sessionStorage.setItem('healed', stamp); } catch { return true; }
+  const urls = new Set([location.pathname, 'config.json']);
+  performance.getEntriesByType('resource').forEach((e) => { if (/\.(js|css)(\?|$)/.test(e.name)) urls.add(e.name); });
+  await Promise.all([...urls].map((u) => fetch(u, { cache: 'reload' }).catch(() => {})));
+  location.reload();
+  return false;
+}
 
 /** The page counts as set up once the Provider has a name and at least one way to be contacted. */
 export function needsSetup(config) {

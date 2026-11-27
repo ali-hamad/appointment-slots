@@ -3,7 +3,7 @@
 //   - the home page: "Ask for an available time" (and, if the Provider allows it, "See open times")
 //   - a first-run prompt when nothing is configured yet
 // Either way the client ends with a prefilled WhatsApp / email message and a "did it send?" step.
-import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, loadBooked } from './common.js';
+import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, loadBooked } from './common.js';
 import { generateSlots, groupByDate } from './slots.js';
 import { decodeOffer } from './offer.js';
 import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
@@ -15,6 +15,7 @@ const show = (name) => VIEWS.forEach((v) => { $('view-' + v).hidden = v !== name
 const DRAFT_KEY = 'draft:booking';
 
 async function main() {
+  if (!(await ensureFresh())) return;
   const config = await loadConfig();
   const { lang, t, providerName } = initShell(config);
   if (needsSetup(config)) {

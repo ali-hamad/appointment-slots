@@ -1,5 +1,5 @@
 // Setup form: edits a copy of config.json in the browser and lets the Provider save it to the repo.
-import { loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch } from './common.js';
+import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch } from './common.js';
 import { DAY_KEYS, generateSlots } from './slots.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +32,7 @@ function resizeImage(file, max = 320) {
 }
 
 async function main() {
+  if (!(await ensureFresh())) return;
   const config = await loadConfig();
   const { t } = initShell(config);
   const fresh = needsSetup(config);

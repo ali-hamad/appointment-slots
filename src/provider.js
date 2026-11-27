@@ -1,5 +1,5 @@
 // Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
-import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch } from './common.js';
+import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch } from './common.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays } from './slots.js';
 import { encodeOffer } from './offer.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
@@ -11,6 +11,7 @@ const EXTRA_KEY = 'prov:extra';
 const ATTEMPT_KEY = 'prov:attempt';
 
 async function main() {
+  if (!(await ensureFresh())) return;
   const config = await loadConfig();
   if (needsSetup(config)) { location.replace('setup.html'); return; }
   const { lang, t, providerName } = initShell(config);
