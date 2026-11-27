@@ -1,5 +1,6 @@
 // Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
-import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch } from './common.js';
+import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch, requirePin } from './common.js';
+import { hasPin } from './pin.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays } from './slots.js';
 import { encodeOffer } from './offer.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
@@ -15,6 +16,8 @@ async function main() {
   const config = await loadConfig();
   if (needsSetup(config)) { location.replace('setup.html'); return; }
   const { lang, t, providerName } = initShell(config);
+  await requirePin(config, t);
+  $('pinNudge').hidden = hasPin(config.provider?.pin);
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
   const now = new Date();

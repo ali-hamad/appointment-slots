@@ -19,7 +19,7 @@ Replace `<you>` and `<repo>` below with your GitHub username and repository name
 5. Your site address is `https://<you>.github.io/<repo>/`. Open it. The home page shows a notice that it is not set up yet; tap **Start setup**.
 
 ### 3. Fill in your details
-1. On your site, tap **Start setup** (or open `https://<you>.github.io/<repo>/setup.html`).
+1. On your site, tap **Start setup** (or open `https://<you>.github.io/<repo>/setup.html`). The **Start setup** button only appears on a brand-new site; once your details are saved, setup is reached from your provider page.
 2. Fill in: your name or clinic name, page title and tagline (each in **English and Arabic**; one language is enough if you use only one), your **WhatsApp number with country code**, email (optional), logo (choose an image from your phone), colour, time zone, and your weekly hours. Slot length can be any number of minutes, and each day can have its own.
 3. Tap **Preview my page** to see exactly what clients will see. Fix anything you do not like.
 4. Tap **Copy config.json**.
@@ -52,9 +52,16 @@ The patient chooses a time and sends you a WhatsApp or email message with their 
 Put `https://<you>.github.io/<repo>/` on your profile or business card. Visitors see a home page with **Ask for an available time**: they enter their name and phone, and send you a WhatsApp or email message asking for times. You then reply by sending them a link from `provider.html`. The home page also has an **I am the provider** button that opens the provider tool. If you would rather let visitors see all your open times, switch on **Also let visitors see all my open times on the home page** in setup (off by default).
 
 ## Part 3. Changing your details later
-Open `setup.html`, change what you need, tap **Copy config.json**, then repeat **Part 1, step 4** (edit `config.json` on GitHub and paste). Your changes show after about a minute.
+Open your provider page (`provider.html`), tap **Setup**, change what you need, tap **Copy config.json**, then repeat **Part 1, step 4** (edit `config.json` on GitHub and paste). Your changes show after about a minute.
 
 You can also edit `config.json` directly on GitHub if you only need a small change, such as adding days off: `"daysOff": ["2026-12-25"]`.
+
+## Provider PIN
+In setup, choose a **PIN of 4 to 8 digits**. After that, the provider page and the setup page ask for it (a device stays unlocked for a week). Patients see only the home page and the links you send them; the home page has no Setup button.
+
+The PIN is a simple lock to keep curious visitors out, not strong security: only a scrambled version of it is stored in `config.json`, but someone with technical skill could still get around it. For strong protection, use the Cloudflare admin mode in [deploy.md](deploy.md).
+
+**Forgot your PIN?** Open `config.json` on GitHub (pencil icon), delete the whole `"pin": { ... }` block under `"provider"`, and commit. The page then has no PIN, and you can set a new one in setup.
 
 ## Two languages
 Visitors can switch between English and Arabic with the button at the top of the page, and they see your name, title and tagline in the language they chose. The message that opens in WhatsApp or email is written in the language the page is showing. When you send times to a patient from `provider.html`, switch the page to the patient's language first if you want the message in that language.

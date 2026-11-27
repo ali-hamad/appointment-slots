@@ -6,6 +6,7 @@ You send a client your open time slots as **one link** over WhatsApp or email. T
 
 - **Offer links** carry exactly the slots you chose. They expire after the last slot passes, or earlier if you set a time limit (2 hours to 7 days, or custom).
 - **Any time, any length.** Working hours can start at any minute (10:10, 11:15) with any slot length (10, 15, 20 minutes), per day. When sending, add extra one-off times or fill a range, e.g. "10:10 to 15:00 every 10 minutes".
+- **Provider PIN.** Setup and the provider page can be locked with a 4–8 digit PIN (a simple lock, not strong security; see [docs/deploy.md](docs/deploy.md) for real protection). Setup is only reachable from the provider page.
 - **Mobile first.** Clients and the Provider mostly use phones; every page is designed for a phone screen first.
 - **Clients see only what you offer.** A link shows exactly the times you ticked; a damaged link shows "not valid", never your full schedule. The home page does not list your times: it offers **Ask for an available time** (the client sends you a message and you reply with a link) and a **Provider** button for you. Listing all open times on the home page is an option you can switch on in setup.
 - **Request, not auto-booking.** A booking is a request until you reply to confirm it. With the optional Cloudflare admin mode you can mark times as booked so they disappear from every link. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).

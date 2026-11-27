@@ -3,6 +3,7 @@ import { en } from './locales/en.js';
 import { ar } from './locales/ar.js';
 import { fillTemplate, localized, hasText } from './messages.js';
 import { BUILD_ID } from './build-id.js';
+import { hasPin, verifyPin } from './pin.js';
 
 export const LOCALES = { en, ar };
 
@@ -24,6 +25,60 @@ export async function ensureFresh() {
   await Promise.all([...urls].map((u) => fetch(u, { cache: 'reload' }).catch(() => {})));
   location.reload();
   return false;
+}
+
+/**
+ * Soft PIN lock for the provider pages (see src/pin.js). Resolves once the PIN is right, or at once
+ * when no PIN is set or this device unlocked recently. The unlock is remembered for a week and is
+ * tied to the current PIN, so changing the PIN locks every device again.
+ */
+export async function requirePin(config, t) {
+  const rec = config.provider?.pin;
+  if (!hasPin(rec)) return;
+  const fp = rec.hash.slice(0, 16);
+  try {
+    const ok = JSON.parse(safeGet('pinOk') || 'null');
+    if (ok && ok.h === fp && ok.until > Date.now()) return;
+  } catch { /* ask for the PIN */ }
+
+  document.body.classList.add('locked');
+  const card = document.createElement('section');
+  card.id = 'lockCard';
+  card.className = 'card';
+  card.innerHTML = `<h2>${esc(t('pinTitle'))}</h2><p class="muted">${esc(t('pinHelp'))}</p>
+    <form id="pinForm" autocomplete="off">
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="8" dir="ltr" aria-label="${esc(t('pinTitle'))}">
+      <p id="pinError" class="error" role="alert"></p>
+      <div class="row"><button type="submit" class="btn primary">${esc(t('pinUnlock'))}</button><a class="btn ghost" href="./">${esc(t('openPublic'))}</a></div>
+    </form>`;
+  document.querySelector('.wrap').appendChild(card);
+  const input = card.querySelector('#pinInput');
+  const err = card.querySelector('#pinError');
+  input.focus();
+
+  await new Promise((resolve) => {
+    card.querySelector('#pinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let fails = { n: 0, until: 0 };
+      try { fails = JSON.parse(safeGet('pinFails') || '') || fails; } catch { /* none yet */ }
+      const wait = Math.ceil((fails.until - Date.now()) / 1000);
+      if (wait > 0) { err.textContent = t('pinWait', { s: wait }); return; }
+      if (await verifyPin(input.value.trim(), rec)) {
+        safeDel('pinFails');
+        safeSet('pinOk', JSON.stringify({ h: fp, until: Date.now() + 7 * 86400000 }));
+        card.remove();
+        document.body.classList.remove('locked');
+        resolve();
+        return;
+      }
+      fails.n += 1;
+      if (fails.n >= 5) fails.until = Date.now() + 30000 * (fails.n - 4); // slow down guessing
+      safeSet('pinFails', JSON.stringify(fails));
+      err.textContent = t('pinWrong');
+      input.value = '';
+      input.focus();
+    });
+  });
 }
 
 /** The page counts as set up once the Provider has a name and at least one way to be contacted. */

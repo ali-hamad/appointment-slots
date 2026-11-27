@@ -54,3 +54,7 @@ Upload the `dist/` folder to Netlify Drop, Cloudflare Pages direct upload, or an
 ```
 
 A visitor sees their own language, or the other one if theirs is missing. Link previews (WhatsApp) cannot know the viewer's language, so they show every language in the title, default language first.
+
+## About the Provider PIN
+
+On static hosting (options A and C) the PIN is checked in the browser, so it only keeps casual visitors out of the provider page and setup. Only a salted hash is stored, never the PIN itself, but a determined person can still bypass it. The Cloudflare admin mode (option B) protects saving settings and marking booked times with a real server-side password (`ADMIN_PASSWORD`).

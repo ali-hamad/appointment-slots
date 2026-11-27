@@ -1,6 +1,7 @@
 // Setup form: edits a copy of config.json in the browser and lets the Provider save it to the repo.
-import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch } from './common.js';
+import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch, requirePin } from './common.js';
 import { DAY_KEYS, generateSlots } from './slots.js';
+import { hashPin, hasPin, isValidPin } from './pin.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,6 +37,7 @@ async function main() {
   const config = await loadConfig();
   const { t } = initShell(config);
   const fresh = needsSetup(config);
+  if (!fresh) await requirePin(config, t); // changing settings needs the PIN too
   $('welcome').hidden = !fresh;
 
   // time zones
@@ -75,6 +77,26 @@ async function main() {
     return en && ar ? { en, ar } : en || ar; // keep config.json simple when only one language is used
   };
   fillPair('pName', config.provider?.name);
+
+  // --- PIN: keep the existing hash unless a new valid PIN is typed or removal is ticked
+  const existingPin = hasPin(config.provider?.pin) ? config.provider.pin : null;
+  let newPin = null;
+  let pinWork = Promise.resolve();
+  $('pinRemoveRow').hidden = !existingPin;
+  const paintPinMsg = () => {
+    const typed = $('pPin').value;
+    $('pinMsg').textContent = $('pPinRemove').checked ? t('pinRemoved')
+      : typed ? (isValidPin(typed) ? t('pinNew') : t('pinInvalid'))
+        : existingPin ? t('pinSet') : t('pinNone');
+  };
+  $('pPin').addEventListener('input', () => {
+    const typed = $('pPin').value;
+    newPin = null;
+    if (isValidPin(typed)) pinWork = hashPin(typed).then((rec) => { if ($('pPin').value === typed) { newPin = rec; update(); } });
+    paintPinMsg(); update();
+  });
+  $('pPinRemove').addEventListener('change', () => { paintPinMsg(); update(); });
+  paintPinMsg();
   $('pWa').value = config.provider?.whatsapp || '';
   $('pEmail').value = config.provider?.email || '';
   fillPair('bTitle', fresh && config.brand?.title === 'Book an appointment' ? '' : config.brand?.title);
@@ -123,7 +145,10 @@ async function main() {
       wk[row.dataset.day] = q('c') && q('e') ? [withLen(q('a'), q('c')), withLen(q('e'), q('b'))] : [withLen(q('a'), q('b'))];
     });
     return {
-      provider: { name: readPair('pName'), whatsapp: $('pWa').value.trim(), email: $('pEmail').value.trim() },
+      provider: {
+        name: readPair('pName'), whatsapp: $('pWa').value.trim(), email: $('pEmail').value.trim(),
+        ...(($('pPinRemove').checked ? null : (newPin || existingPin)) ? { pin: newPin || existingPin } : {}),
+      },
       brand: {
         title: readPair('bTitle') || 'Book an appointment', tagline: readPair('bTagline'),
         description: config.brand?.description || '', logo: logoData || (config.brand?.logo && !config.brand.logo.startsWith('data:') ? config.brand.logo : ''),
@@ -154,11 +179,13 @@ async function main() {
   $('form').addEventListener('input', update);
   $('form').addEventListener('change', update);
 
-  $('previewBtn').addEventListener('click', () => {
+  $('previewBtn').addEventListener('click', async () => {
+    await pinWork;
     safeSet('previewConfig', JSON.stringify(build()));
     window.open('index.html?preview=1', '_blank');
   });
-  $('dl').addEventListener('click', () => {
+  $('dl').addEventListener('click', async () => {
+    await pinWork; update();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([$('out').value], { type: 'application/json' }));
     a.download = 'config.json';
@@ -166,6 +193,7 @@ async function main() {
     URL.revokeObjectURL(a.href);
   });
   $('cp').addEventListener('click', async () => {
+    await pinWork; update();
     if (await copyText($('out').value)) { $('cp').textContent = t('copied'); setTimeout(() => { $('cp').textContent = t('copyConfig'); }, 1500); }
   });
   $('gh').href = githubEditUrl();
@@ -175,6 +203,7 @@ async function main() {
     $('dl').classList.remove('primary');
     $('saveSite').addEventListener('click', async () => {
       $('saveMsg').className = 'error'; $('saveMsg').textContent = '';
+      await pinWork;
       const r = await adminFetch('api/config', { method: 'PUT', body: build() }, t);
       if (r.ok) { $('saveMsg').className = 'ok'; $('saveMsg').textContent = t('savedOk'); }
       else if (r.error !== 'cancelled') $('saveMsg').textContent = t('saveFail', { err: r.error || r.status });

@@ -31,6 +31,11 @@
     <label for="pNameAr" data-i18n="fNameAr"></label><input id="pNameAr" dir="rtl" lang="ar">
     <label for="pWa" data-i18n="fWhatsapp"></label><input id="pWa" type="tel" dir="ltr" placeholder="+1 555 010 0000">
     <label for="pEmail" data-i18n="fEmail"></label><input id="pEmail" type="email" dir="ltr">
+    <label for="pPin" data-i18n="fPin"></label>
+    <input id="pPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" dir="ltr">
+    <label id="pinRemoveRow" style="display:flex;gap:10px;align-items:center;font-weight:400" hidden><input id="pPinRemove" type="checkbox"><span data-i18n="pinRemove"></span></label>
+    <p id="pinMsg" class="muted"></p>
+    <p class="muted" data-i18n="fPinHint"></p>
 
     <h2 style="margin-top:20px" data-i18n="secBrand"></h2>
     <label for="bTitleEn" data-i18n="fTitleEn"></label><input id="bTitleEn" dir="ltr" lang="en">

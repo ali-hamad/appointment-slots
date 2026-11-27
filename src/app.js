@@ -23,12 +23,14 @@ async function main() {
     $('homeNotice').textContent = `${t('setupNeededTitle')}. ${t('setupNeededBody')}`;
     $('homeNotice').hidden = false;
     $('homeAsk').disabled = true;
+    $('homeSetup').hidden = false; // a fresh copy has no other way in
     $('homeSetup').classList.add('primary');
     $('homeSetup').classList.remove('ghost');
     $('homeSetup').textContent = t('startSetup');
     show('home');
     return;
   }
+  $('homeSetup').hidden = true; // once configured, Setup is reached only from the provider page (PIN-protected)
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
   const provider = config.provider || {};

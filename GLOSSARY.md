@@ -48,6 +48,10 @@ _Avoid_: Public Page, landing page, calendar
 A prefilled WhatsApp or email message from a Client asking the Provider to send available times. The Provider replies with an Offer.
 _Avoid_: Inquiry, availability request
 
+**PIN**:
+A short code the Provider sets in Setup that locks the provider tools. It is a soft lock on static hosting, not strong security.
+_Avoid_: Password, login
+
 **Booking Request**:
 A prefilled WhatsApp or email message from a Client to the Provider naming the chosen Slot, the Client's name and phone. It is not a booking until the Provider confirms.
 _Avoid_: Booking, reservation, appointment
