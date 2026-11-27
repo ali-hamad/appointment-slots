@@ -1,24 +1,32 @@
-// Provider tool: pick slots, set link expiry, send the Offer by WhatsApp / email / share sheet.
-import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText } from './common.js';
-import { generateSlots, groupByDate } from './slots.js';
+// Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
+import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup } from './common.js';
+import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays } from './slots.js';
 import { encodeOffer } from './offer.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
 import { whatsappLink, mailtoLink, looksLikeEmail, isValidPhone, normalizePhone } from './links.js';
 
 const $ = (id) => document.getElementById(id);
 const SEL_KEY = 'prov:unticked';
+const EXTRA_KEY = 'prov:extra';
 const ATTEMPT_KEY = 'prov:attempt';
 
 async function main() {
   const config = await loadConfig();
+  if (needsSetup(config)) { location.replace('setup.html'); return; }
   const { lang, t } = initShell(config);
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
   const providerName = config.provider?.name || '';
+  const now = new Date();
   $('tzNote').textContent = t('tz', { tz });
   $('main').hidden = false;
 
-  const all = generateSlots(config.schedule || {}, new Date(), tz);
+  const base = generateSlots(config.schedule || {}, now, tz);
+  let extras = [];
+  try { extras = JSON.parse(safeGet(EXTRA_KEY) || '[]').filter((s) => isFuture(s, now, tz)); } catch { /* ignore */ }
+  const merged = () => [...new Set([...base, ...extras])].sort();
+  let all = merged();
+
   // Remember what was UNticked, so newly appearing days start ticked (everything offered by default).
   let unticked = [];
   try { unticked = JSON.parse(safeGet(SEL_KEY) || '[]'); } catch { /* ignore */ }
@@ -27,7 +35,7 @@ async function main() {
   let dirty = false; // true once the Provider hand-edits the message
   let channel = null;
 
-  const base = new URL('./', location.href).href;
+  const pageBase = new URL('./', location.href).href;
 
   function expiryDate() {
     const v = $('expiry').value;
@@ -39,18 +47,14 @@ async function main() {
     return hours ? new Date(Date.now() + hours * 3600000) : null;
   }
 
-  function currentSlots() { return all.filter((s) => selected.has(s)); }
-
+  const currentSlots = () => all.filter((s) => selected.has(s));
   function buildLink() {
     const expiresAt = expiryDate();
-    return base + '#o=' + encodeOffer(currentSlots(), expiresAt ? { expiresAt } : {});
+    return pageBase + '#o=' + encodeOffer(currentSlots(), expiresAt ? { expiresAt } : {});
   }
-
-  function buildText(link) {
-    return fillTemplate(msgTemplate(config, lang, 'offer'), {
-      provider: providerName, slots: formatSlotList(currentSlots(), lang), link,
-    });
-  }
+  const buildText = (link) => fillTemplate(msgTemplate(config, lang, 'offer'), {
+    provider: providerName, slots: formatSlotList(currentSlots(), lang, (n) => t('everyMin', { n })), link,
+  });
 
   function recipient() {
     const r = $('recipient').value.trim();
@@ -58,7 +62,6 @@ async function main() {
     if (r && isValidPhone(r, cc)) return { email: '', phone: normalizePhone(r, cc) };
     return { email: '', phone: '' };
   }
-
   function hrefs(text) {
     const r = recipient();
     const subj = fillTemplate(msgTemplate(config, lang, 'offerSubject'), { provider: providerName });
@@ -84,17 +87,20 @@ async function main() {
       ? t('expiresAt', { when: new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : lang, { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(exp) })
       : '';
     safeSet(SEL_KEY, JSON.stringify(all.filter((s) => !selected.has(s))));
+    safeSet(EXTRA_KEY, JSON.stringify(extras));
   }
 
   // --- slot grid
-  $('days').innerHTML = groupByDate(all).map(({ date, times }) =>
-    `<div class="day">${esc(formatDay(date, lang))}</div><div class="times">` +
-    times.map((tm) => {
-      const s = `${date}T${tm}`;
-      return `<button type="button" class="slot${selected.has(s) ? ' on' : ''}" data-slot="${s}" aria-pressed="${selected.has(s)}">${esc(formatTime(tm, lang))}</button>`;
-    }).join('') + '</div>').join('');
-  if (!all.length) $('days').innerHTML = `<p class="muted">${esc(t('noSlots'))}</p>`;
-
+  function renderGrid() {
+    if (!all.length) { $('days').innerHTML = `<p class="muted">${esc(t('noSlots'))}</p>`; return; }
+    $('days').innerHTML = groupByDate(all).map(({ date, times }) =>
+      `<div class="day">${esc(formatDay(date, lang))}</div><div class="times">` +
+      times.map((tm) => {
+        const s = `${date}T${tm}`;
+        const on = selected.has(s);
+        return `<button type="button" class="slot${on ? ' on' : ''}${extras.includes(s) ? ' extra' : ''}" data-slot="${s}" aria-pressed="${on}">${esc(formatTime(tm, lang))}</button>`;
+      }).join('') + '</div>').join('');
+  }
   function paint() {
     document.querySelectorAll('.slot').forEach((b) => {
       const on = selected.has(b.dataset.slot);
@@ -111,6 +117,33 @@ async function main() {
   });
   $('allBtn').addEventListener('click', () => { all.forEach((s) => selected.add(s)); paint(); refresh(); });
   $('noneBtn').addEventListener('click', () => { selected.clear(); paint(); refresh(); });
+
+  // --- extra times: any day, any start minute, any length
+  const z = zonedNow(now, tz);
+  $('xDate').innerHTML = Array.from({ length: 14 }, (_, i) => addDays(z.date, i))
+    .map((d) => `<option value="${d}">${esc(formatDay(d, lang))}</option>`).join('');
+  $('xLen').value = config.schedule?.slotMinutes || 30;
+  $('xAdd').addEventListener('click', () => {
+    const from = $('xFrom').value;
+    const to = $('xTo').value;
+    $('xError').textContent = '';
+    if (!from) { $('xError').textContent = t('xErrFrom'); return; }
+    if (to && to <= from) { $('xError').textContent = t('xErrRange'); return; }
+    const added = expandRange($('xDate').value, from, to, $('xLen').value).filter((s) => isFuture(s, new Date(), tz));
+    if (!added.length) { $('xError').textContent = t('xErrRange'); return; }
+    extras = [...new Set([...extras, ...added])];
+    all = merged();
+    added.forEach((s) => selected.add(s));
+    renderGrid(); refresh();
+    $('xError').textContent = t('xAdded', { n: added.length });
+  });
+  $('xClear').addEventListener('click', () => {
+    extras.forEach((s) => { if (!base.includes(s)) selected.delete(s); });
+    extras = [];
+    all = merged();
+    renderGrid(); refresh();
+    $('xError').textContent = '';
+  });
 
   $('recipient').addEventListener('input', refresh);
   $('expiry').addEventListener('change', () => { $('customWrap').hidden = $('expiry').value !== 'custom'; refresh(); });
@@ -165,6 +198,7 @@ async function main() {
     });
   }
 
+  renderGrid();
   refresh();
   const pending = safeGet(ATTEMPT_KEY);
   if (pending === 'wa' || pending === 'mail') { channel = pending; prepareCheck(); $('check').hidden = false; }

@@ -11,10 +11,20 @@ mkdirSync('dist');
 for (const f of ['index.html', 'provider.html', 'setup.html', 'config.json']) cpSync(f, `dist/${f}`);
 for (const d of ['assets', 'src']) cpSync(d, `dist/${d}`, { recursive: true });
 
+// A logo uploaded on the setup page is embedded in config.json as a data URL. Link previews and favicons
+// need a real file, so write it out next to the site and use that path.
+let logoPath = brand.logo || '';
+const dataUrl = /^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)$/.exec(logoPath);
+if (dataUrl) {
+  const ext = dataUrl[1] === 'jpeg' ? 'jpg' : dataUrl[1];
+  logoPath = `assets/brand-logo.${ext}`;
+  writeFileSync(`dist/${logoPath}`, Buffer.from(dataUrl[2], 'base64'));
+}
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const abs = (p) => (p && baseUrl ? new URL(p, baseUrl).href : '');
-const image = brand.thumbnail || brand.logo || '';
-if (!brand.thumbnail && brand.logo?.endsWith('.svg')) {
+const image = brand.thumbnail || logoPath || '';
+if (!brand.thumbnail && logoPath.endsWith('.svg')) {
   console.warn('Note: link previews (WhatsApp) ignore SVG. Set brand.thumbnail to a PNG or JPG for a preview image.');
 }
 const tags = [
@@ -28,7 +38,7 @@ const meta = [
   `<meta name="description" content="${esc(brand.description || brand.tagline || '')}">`,
   ...tags.map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`),
   `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
-  brand.logo && existsSync(brand.logo) ? `<link rel="icon" href="${esc(brand.logo)}">` : '',
+  logoPath && existsSync(`dist/${logoPath}`) ? `<link rel="icon" href="${esc(logoPath)}">` : '',
 ].filter(Boolean).join('\n  ');
 
 let html = readFileSync('dist/index.html', 'utf8');

@@ -5,6 +5,8 @@ A free, forkable booking page for anyone who sells their time: clinics, tutors, 
 You send a client your open time slots as **one link** over WhatsApp or email. They pick a slot, enter their name and phone, and send the booking request back to you on WhatsApp or email. No server, no accounts, no cost: it runs on GitHub Pages.
 
 - **Offer links** carry exactly the slots you chose. They expire after the last slot passes, or earlier if you set a time limit (2 hours to 7 days, or custom).
+- **Any time, any length.** Working hours can start at any minute (10:10, 11:15) with any slot length (10, 15, 20 minutes), per day. When sending, add extra one-off times or fill a range, e.g. "10:10 to 15:00 every 10 minutes".
+- **Mobile first.** Clients and the Provider mostly use phones; every page is designed for a phone screen first.
 - **Public page** shows your weekly hours for the next few days, for clients who just visit your site.
 - **Request, not auto-booking.** A booking is a request until you reply to confirm it. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).
 - **Did it send?** After tapping WhatsApp or email, the client sees "Did your message go through?" with *Edit & resend*, *Try the other channel* and *Copy message*. Unsent details are kept in the browser.
@@ -15,18 +17,20 @@ You send a client your open time slots as **one link** over WhatsApp or email. T
 
 1. Click **Use this template** to copy this repo to your GitHub account.
 2. In your copy: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Open `https://<you>.github.io/<repo>/setup.html`, fill in your details, and save the generated file as `config.json` in the repo (the page has a button that opens it for editing on GitHub). Wait a minute for the site to redeploy.
+3. Open your new site. Until it is set up, it shows **Start setup**. Fill in your name, contact, logo (choose an image, no files to upload), colour, hours and time zone, tap **Preview my page** to see it, then save the generated `config.json` into the repo (a button opens it for editing on GitHub). Wait a minute for the site to redeploy. You can return to `/setup.html` any time to change things.
+
+A filled-in example is in [examples/clinic.config.json](examples/clinic.config.json).
 
 Then:
 
 - Bookmark `https://<you>.github.io/<repo>/provider.html`. Untick slots you don't want to offer, choose how long the link stays valid, and tap **WhatsApp**, **Email** or **Share**.
 - Put `https://<you>.github.io/<repo>/` on your profile or business card as your public booking page.
 
-Upload your logo (and a PNG or JPG thumbnail for WhatsApp previews) into `assets/` and point `config.json` at them. WhatsApp ignores SVG for previews.
+The logo you choose on the setup page is resized in your browser and stored inside `config.json`; the build turns it into a real image file for the browser tab icon and the WhatsApp link preview. (If you point `brand.logo` at an SVG file instead, WhatsApp ignores it for previews; use a PNG or JPG.)
 
 ## How slots work
 
-`config.json` holds a weekly template (working hours, with a gap between two ranges acting as a break), slot length, days ahead, and minimum notice. All times are in the Provider's time zone. The app does not know which slots are already taken: untick them when you send an Offer, and confirm each request by replying.
+`config.json` holds a weekly template (working hours, with a gap between two ranges acting as a break; a range may carry its own slot length, e.g. `["09:10", "13:00", 10]`), the default slot length, days ahead, and minimum notice. All times are in the Provider's time zone. The app does not know which slots are already taken: untick them when you send an Offer, and confirm each request by replying.
 
 ## Development
 

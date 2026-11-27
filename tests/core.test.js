@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { zonedNow, generateSlots, isFuture, groupByDate } from '../src/slots.js';
+import { zonedNow, generateSlots, isFuture, groupByDate, expandRange } from '../src/slots.js';
 import { encodeOffer, decodeOffer } from '../src/offer.js';
 import { normalizePhone, isValidPhone, whatsappLink, mailtoLink } from '../src/links.js';
-import { fillTemplate, formatSlot } from '../src/messages.js';
+import { fillTemplate, formatSlot, formatSlotList } from '../src/messages.js';
 
 const week = { mon: [['09:00', '12:00'], ['16:00', '18:00']], tue: [['09:00', '10:00']] };
 
@@ -110,4 +110,48 @@ test('isFuture and groupByDate', () => {
     { date: '2026-11-30', times: ['09:00', '10:00'] },
     { date: '2026-12-01', times: ['09:00'] },
   ]);
+});
+
+test('ranges accept any start minute and their own slot length', () => {
+  const now = new Date('2026-11-30T06:00:00Z'); // Monday
+  const slots = generateSlots({
+    slotMinutes: 30, daysAhead: 1, minNoticeMinutes: 0,
+    week: { mon: [['10:10', '10:40', 10], ['11:15', '12:15', 20], ['15:00', '16:00']] },
+  }, now, 'UTC');
+  assert.deepEqual(slots, [
+    '2026-11-30T10:10', '2026-11-30T10:20', '2026-11-30T10:30',
+    '2026-11-30T11:15', '2026-11-30T11:35', '2026-11-30T11:55',
+    '2026-11-30T15:00', '2026-11-30T15:30',
+  ]);
+});
+
+test('expandRange fills a range, or adds a single time', () => {
+  assert.deepEqual(expandRange('2026-12-01', '14:20', '15:00', 10), [
+    '2026-12-01T14:20', '2026-12-01T14:30', '2026-12-01T14:40', '2026-12-01T14:50',
+  ]);
+  assert.deepEqual(expandRange('2026-12-01', '11:10', '', 10), ['2026-12-01T11:10']);
+  assert.deepEqual(expandRange('2026-12-01', '', '15:00', 10), []);
+  assert.deepEqual(expandRange('bad', '10:00', '11:00', 10), []);
+  assert.deepEqual(expandRange('2026-12-01', '10:00', '09:00', 10), []);
+  assert.equal(expandRange('2026-12-01', '00:00', '23:59', 1).length, 200); // capped
+});
+
+test('extra odd-minute slots survive an Offer round trip', () => {
+  const chosen = ['2026-12-01T11:10', '2026-12-01T14:20', '2026-12-01T14:35'];
+  const d = decodeOffer(encodeOffer(chosen), new Date('2026-11-30T06:00:00Z'), 'UTC');
+  assert.deepEqual(d.slots, chosen);
+});
+
+test('regular runs compress in links and in the message text', () => {
+  const run = expandRange('2026-12-01', '10:10', '15:00', 10); // 29 slots
+  const str = encodeOffer([...run, '2026-12-01T16:05']);
+  assert.ok(str.length < 40, str);
+  assert.match(str, /610~890~10_965$/);
+  const d = decodeOffer(str, new Date('2026-11-30T06:00:00Z'), 'UTC');
+  assert.deepEqual(d.slots, [...run, '2026-12-01T16:05']);
+  const text = formatSlotList([...run, '2026-12-01T16:05'], 'en');
+  assert.match(text, /10:10 AM - 2:50 PM \(every 10 min\), 4:05 PM/);
+  assert.equal(text.split('\n').length, 1);
+  assert.equal(decodeOffer('v1.20261201-610~890~0', new Date('2026-11-30T06:00:00Z'), 'UTC'), null);
+  assert.equal(decodeOffer('v1.20261201-890~610~10', new Date('2026-11-30T06:00:00Z'), 'UTC'), null);
 });

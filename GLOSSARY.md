@@ -20,6 +20,14 @@ _Avoid_: Appointment, time, opening
 The Provider's recurring working days, hours, slot length, breaks and days off, from which candidate Slots are generated.
 _Avoid_: Schedule, availability rules
 
+**Setup**:
+The first-run step where the Provider enters name, contact, branding and hours, producing the configuration the site runs on. Until it is done, the Public Page shows a prompt to start it.
+_Avoid_: Onboarding, installation
+
+**Extra Slot**:
+A one-off Slot the Provider adds to a single Offer, outside the Weekly Template (a single time or a range filled at a chosen length).
+_Avoid_: Custom slot, manual slot
+
 **Offer**:
 The set of Slots the Provider chose to send to a Client, delivered as a shareable link.
 _Avoid_: Availability message, invitation

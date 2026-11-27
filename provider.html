@@ -28,6 +28,22 @@
     </div>
     <div id="days"></div>
 
+    <details id="extraBox" style="margin-top:14px">
+      <summary data-i18n="extraTitle" style="cursor:pointer;font-weight:600"></summary>
+      <p class="muted" data-i18n="extraHelp"></p>
+      <div class="row">
+        <div><label for="xDate" data-i18n="xDate"></label><select id="xDate"></select></div>
+        <div><label for="xFrom" data-i18n="xFrom"></label><input id="xFrom" type="time"></div>
+        <div><label for="xTo" data-i18n="xTo"></label><input id="xTo" type="time"></div>
+        <div><label for="xLen" data-i18n="xLen"></label><input id="xLen" type="number" min="1" max="240" inputmode="numeric"></div>
+      </div>
+      <p id="xError" class="error" role="alert"></p>
+      <div class="row">
+        <button id="xAdd" type="button" class="btn primary" data-i18n="xAdd"></button>
+        <button id="xClear" type="button" class="ghost" data-i18n="xClear"></button>
+      </div>
+    </details>
+
     <label for="recipient" data-i18n="recipient"></label>
     <input id="recipient" dir="ltr" autocomplete="off">
     <p class="muted" data-i18n="recipientHint"></p>

@@ -18,11 +18,13 @@ header.brand p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
 h2 { font-size: 1.05rem; margin: 0 0 8px; }
 .muted { color: var(--muted); font-size: .9rem; }
 .day { margin: 14px 0 6px; font-weight: 600; }
-.times { display: flex; flex-wrap: wrap; gap: 8px; }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
 button, .btn { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 10px 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }
 button:hover, .btn:hover { border-color: var(--accent); }
-.slot { min-width: 84px; }
+.slot { padding: 10px 4px; white-space: nowrap; }
 .slot[aria-pressed="true"], .slot.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.slot.extra { border-style: dashed; }
+details > summary { min-height: 44px; display: flex; align-items: center; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .btn.wa { background: #25d366; border-color: #25d366; color: #06310f; font-weight: 600; }
 .btn.ghost { background: transparent; }
@@ -41,8 +43,12 @@ input[type="color"] { padding: 2px; }
 .nav a { color: var(--muted); font-size: .9rem; }
 .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .tools button { min-height: 36px; padding: 6px 10px; font-size: .9rem; }
-.sched { display: grid; grid-template-columns: 1fr; gap: 6px; }
-.sched .d { display: grid; grid-template-columns: 110px repeat(4, 1fr); gap: 6px; align-items: center; }
-.sched .d input[type="time"] { padding: 6px; min-height: 38px; }
-@media (max-width: 520px) { .sched .d { grid-template-columns: 1fr 1fr; } .sched .d > :first-child { grid-column: 1 / -1; } }
+.sched { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.sched .d { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; }
+.sched .d .dayhead { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.sched .d input[type="checkbox"] { width: 22px; height: 22px; }
+.sched .d label.f { margin: 0; font-weight: 400; font-size: .8rem; color: var(--muted); }
+.sched .d label.f input { margin-top: 2px; color: var(--text); }
+.sched .d.off label.f { opacity: .45; }
+@media (min-width: 480px) { .sched .d { grid-template-columns: repeat(3, 1fr); } }
 [hidden] { display: none !important; }

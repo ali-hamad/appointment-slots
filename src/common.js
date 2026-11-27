@@ -8,7 +8,20 @@ export const LOCALES = { en, ar };
 export function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
 export function safeSet(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } }export function safeDel(key) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
 
+/** The page counts as set up once the Provider has a name and at least one way to be contacted. */
+export function needsSetup(config) {
+  const p = config.provider || {};
+  return !(String(p.name || '').trim() && (String(p.whatsapp || '').trim() || String(p.email || '').trim()));
+}
+
 export async function loadConfig() {
+  // ?preview=1 shows the config currently being edited on the setup page (stored by it in this browser).
+  if (new URLSearchParams(location.search).get('preview')) {
+    try {
+      const draft = JSON.parse(safeGet('previewConfig') || 'null');
+      if (draft) return draft;
+    } catch { /* fall back to the saved config */ }
+  }
   const res = await fetch('config.json', { cache: 'no-cache' });
   if (!res.ok) throw new Error(`config.json: HTTP ${res.status}`);
   return res.json();
@@ -63,7 +76,7 @@ export function initShell(config) {
   if (btn) {
     if (other) {
       btn.hidden = false;
-      btn.textContent = LOCALES[other].ui.langSwitch;
+      btn.textContent = LOCALES[other].name; // the language it switches TO, in its own script
       btn.addEventListener('click', () => { safeSet('lang', other); location.reload(); });
     } else btn.hidden = true;
   }

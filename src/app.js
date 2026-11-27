@@ -1,18 +1,19 @@
 // Client page: shows the Public Page or an Offer, collects details, builds the Booking Request.
-import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText } from './common.js';
+import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup } from './common.js';
 import { generateSlots, groupByDate } from './slots.js';
 import { decodeOffer } from './offer.js';
 import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
 import { normalizePhone, isValidPhone, whatsappLink, mailtoLink } from './links.js';
 
 const $ = (id) => document.getElementById(id);
-const VIEWS = ['pick', 'empty', 'form', 'check', 'done'];
+const VIEWS = ['setup', 'pick', 'empty', 'form', 'check', 'done'];
 const show = (name) => VIEWS.forEach((v) => { $('view-' + v).hidden = v !== name; });
 const DRAFT_KEY = 'draft:booking';
 
 async function main() {
   const config = await loadConfig();
   const { lang, t } = initShell(config);
+  if (needsSetup(config)) { show('setup'); return; }
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
   const provider = config.provider || {};

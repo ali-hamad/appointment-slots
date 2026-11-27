@@ -67,14 +67,34 @@ export function generateSlots(schedule, now, timeZone) {
     const date = addDays(z.date, i);
     if (daysOff.includes(date)) continue;
     const ranges = week[DAY_KEYS[weekdayOf(date)]] || [];
-    for (const [start, end] of ranges) {
+    for (const range of ranges) {
+      // A range is [start, end] or [start, end, slotMinutes]: any start minute and any length work.
+      const [start, end] = range;
+      const len = Math.max(1, Number(range[2]) || slotMinutes);
       const e = toMinutes(end);
-      for (let t = toMinutes(start); t + slotMinutes <= e; t += slotMinutes) {
+      for (let t = toMinutes(start); t + len <= e; t += len) {
         if (absMinutes(date, t) >= nowAbs + minNoticeMinutes) out.push(`${date}T${fromMinutes(t)}`);
       }
     }
   }
   return out.sort();
+}
+
+/**
+ * One-off times the Provider adds to a single Offer. With `to`, fills the range every `length` minutes
+ * (e.g. 10:10 to 15:00 every 10 minutes); without `to`, a single time.
+ */
+export function expandRange(date, from, to, length, max = 200) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,2}:\d{2}$/.test(from || '')) return [];
+  const f = toMinutes(from);
+  if (f >= 1440) return [];
+  if (!to) return [`${date}T${fromMinutes(f)}`];
+  if (!/^\d{1,2}:\d{2}$/.test(to)) return [];
+  const e = Math.min(toMinutes(to), 1440);
+  const len = Math.max(1, Math.floor(Number(length)) || 0);
+  const out = [];
+  for (let t = f; t + len <= e && out.length < max; t += len) out.push(`${date}T${fromMinutes(t)}`);
+  return out;
 }
 
 /** Group Slots by date: [{ date, times: ['09:00', ...] }] */

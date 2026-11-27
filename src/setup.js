@@ -1,5 +1,5 @@
 // Setup form: edits a copy of config.json in the browser and lets the Provider save it to the repo.
-import { loadConfig, initShell, LOCALES, copyText } from './common.js';
+import { loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet } from './common.js';
 import { DAY_KEYS, generateSlots } from './slots.js';
 
 const $ = (id) => document.getElementById(id);
@@ -8,12 +8,34 @@ function githubEditUrl() {
   // https://<owner>.github.io/<repo>/setup.html -> https://github.com/<owner>/<repo>/edit/main/config.json
   const m = /^([^.]+)\.github\.io$/.exec(location.hostname);
   const repo = location.pathname.split('/').filter(Boolean)[0];
-  return m && repo ? `https://github.com/${m[1]}/${repo}/edit/main/config.json` : 'https://github.com/';
+  return m && repo && repo !== 'setup.html' ? `https://github.com/${m[1]}/${repo}/edit/main/config.json` : 'https://github.com/';
+}
+
+/** Shrinks an uploaded image to a small PNG data URL so the config stays light and self-contained. */
+function resizeImage(file, max = 320) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Not an image')); };
+    img.src = url;
+  });
 }
 
 async function main() {
   const config = await loadConfig();
   const { t } = initShell(config);
+  const fresh = needsSetup(config);
+  $('welcome').hidden = !fresh;
 
   // time zones
   let zones = [];
@@ -21,25 +43,32 @@ async function main() {
   $('tzlist').innerHTML = zones.map((z) => `<option value="${z}">`).join('');
   $('lLang').innerHTML = Object.entries(LOCALES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
 
-  // schedule rows: open, from, to, break from, break to
+  // schedule rows: open, from, to, break from, break to, slot length
   const week = config.schedule?.week || {};
   $('sched').innerHTML = DAY_KEYS.map((k) => `
     <div class="d" data-day="${k}">
-      <label style="margin:0"><input type="checkbox" class="on"> ${t('day_' + k)}</label>
-      <input type="time" class="a" aria-label="${t('from')}"><input type="time" class="b" aria-label="${t('to')}">
-      <input type="time" class="c" aria-label="${t('breakFrom')}"><input type="time" class="e" aria-label="${t('breakTo')}">
+      <label class="dayhead"><input type="checkbox" class="on"> ${t('day_' + k)}</label>
+      <label class="f">${t('from')}<input type="time" class="a"></label>
+      <label class="f">${t('to')}<input type="time" class="b"></label>
+      <label class="f">${t('breakFrom')}<input type="time" class="c"></label>
+      <label class="f">${t('breakTo')}<input type="time" class="e"></label>
+      <label class="f">${t('lenShort')}<input type="number" class="f" min="1" max="240" inputmode="numeric"></label>
     </div>`).join('');
+  $('sched').addEventListener('change', (e) => {
+    const row = e.target.closest('.d');
+    if (row) row.classList.toggle('off', !row.querySelector('.on').checked);
+  });
 
   // fill from config
+  let logoData = config.brand?.logo?.startsWith('data:') ? config.brand.logo : '';
   $('pName').value = config.provider?.name || '';
   $('pWa').value = config.provider?.whatsapp || '';
   $('pEmail').value = config.provider?.email || '';
-  $('bTitle').value = config.brand?.title || '';
+  $('bTitle').value = fresh && config.brand?.title === 'Book an appointment' ? '' : config.brand?.title || '';
   $('bTagline').value = config.brand?.tagline || '';
-  $('bLogo').value = config.brand?.logo || '';
-  $('bThumb').value = config.brand?.thumbnail || '';
   $('bAccent').value = config.brand?.accent || '#0f766e';
-  $('lTz').value = config.locale?.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  $('lTz').value = fresh && (!config.locale?.timeZone || config.locale.timeZone === 'UTC') ? browserTz : config.locale?.timeZone || browserTz;
   $('lCc').value = config.locale?.defaultCountryCode || '';
   $('lLang').value = config.locale?.defaultLanguage || 'en';
   $('sSlot').value = config.schedule?.slotMinutes || 30;
@@ -49,31 +78,51 @@ async function main() {
   document.querySelectorAll('#sched .d').forEach((row) => {
     const ranges = week[row.dataset.day] || [];
     row.querySelector('.on').checked = ranges.length > 0;
+    row.classList.toggle('off', ranges.length === 0);
     if (ranges[0]) { row.querySelector('.a').value = ranges[0][0]; row.querySelector('.b').value = ranges[ranges.length - 1][1]; }
     if (ranges.length > 1) { row.querySelector('.c').value = ranges[0][1]; row.querySelector('.e').value = ranges[1][0]; }
+    if (ranges[0]?.[2]) row.querySelector('.f').value = ranges[0][2];
   });
 
+  function paintLogo() {
+    $('logoPreview').hidden = !logoData;
+    $('logoRemove').hidden = !logoData;
+    if (logoData) $('logoPreview').src = logoData;
+  }
+  paintLogo();
+  $('bLogoFile').addEventListener('change', async () => {
+    const f = $('bLogoFile').files[0];
+    if (!f) return;
+    try { logoData = await resizeImage(f); } catch { logoData = ''; }
+    paintLogo(); update();
+  });
+  $('logoRemove').addEventListener('click', () => { logoData = ''; $('bLogoFile').value = ''; paintLogo(); update(); });
+
   function build() {
+    const globalLen = Number($('sSlot').value) || 30;
     const wk = {};
     document.querySelectorAll('#sched .d').forEach((row) => {
       const q = (c) => row.querySelector('.' + c).value;
       if (!row.querySelector('.on').checked || !q('a') || !q('b')) { wk[row.dataset.day] = []; return; }
-      wk[row.dataset.day] = q('c') && q('e') ? [[q('a'), q('c')], [q('e'), q('b')]] : [[q('a'), q('b')]];
+      const len = Number(q('f'));
+      const withLen = (a, b) => (len && len !== globalLen ? [a, b, len] : [a, b]);
+      wk[row.dataset.day] = q('c') && q('e') ? [withLen(q('a'), q('c')), withLen(q('e'), q('b'))] : [withLen(q('a'), q('b'))];
     });
     return {
       provider: { name: $('pName').value.trim(), whatsapp: $('pWa').value.trim(), email: $('pEmail').value.trim() },
       brand: {
-        title: $('bTitle').value.trim(), tagline: $('bTagline').value.trim(),
-        description: config.brand?.description || '', logo: $('bLogo').value.trim(),
-        thumbnail: $('bThumb').value.trim(), accent: $('bAccent').value,
+        title: $('bTitle').value.trim() || 'Book an appointment', tagline: $('bTagline').value.trim(),
+        description: config.brand?.description || '', logo: logoData || (config.brand?.logo && !config.brand.logo.startsWith('data:') ? config.brand.logo : ''),
+        accent: $('bAccent').value,
       },
       locale: {
         defaultLanguage: $('lLang').value, languages: config.locale?.languages || ['en', 'ar'],
         timeZone: $('lTz').value.trim() || 'UTC', defaultCountryCode: $('lCc').value.replace(/\D/g, ''),
       },
       schedule: {
-        slotMinutes: Number($('sSlot').value) || 30, daysAhead: Number($('sDays').value) || 7,
-        minNoticeMinutes: Number($('sNotice').value) || 0, daysOff: $('sOff').value.split(/[\s,;]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), week: wk,
+        slotMinutes: globalLen, daysAhead: Number($('sDays').value) || 7,
+        minNoticeMinutes: Number($('sNotice').value) || 0,
+        daysOff: $('sOff').value.split(/[\s,;]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), week: wk,
       },
       messages: config.messages || {},
     };
@@ -90,6 +139,10 @@ async function main() {
   $('form').addEventListener('input', update);
   $('form').addEventListener('change', update);
 
+  $('previewBtn').addEventListener('click', () => {
+    safeSet('previewConfig', JSON.stringify(build()));
+    window.open('index.html?preview=1', '_blank');
+  });
   $('dl').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([$('out').value], { type: 'application/json' }));
