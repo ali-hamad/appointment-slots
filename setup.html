@@ -25,13 +25,17 @@
 
   <form id="form" class="card" autocomplete="off" onsubmit="return false">
     <h2 data-i18n="secProvider"></h2>
-    <label for="pName" data-i18n="fProviderName"></label><input id="pName">
+    <p class="muted" data-i18n="fLangHint"></p>
+    <label for="pNameEn" data-i18n="fNameEn"></label><input id="pNameEn" dir="ltr" lang="en">
+    <label for="pNameAr" data-i18n="fNameAr"></label><input id="pNameAr" dir="rtl" lang="ar">
     <label for="pWa" data-i18n="fWhatsapp"></label><input id="pWa" type="tel" dir="ltr" placeholder="+1 555 010 0000">
     <label for="pEmail" data-i18n="fEmail"></label><input id="pEmail" type="email" dir="ltr">
 
     <h2 style="margin-top:20px" data-i18n="secBrand"></h2>
-    <label for="bTitle" data-i18n="fTitle"></label><input id="bTitle">
-    <label for="bTagline" data-i18n="fTagline"></label><input id="bTagline">
+    <label for="bTitleEn" data-i18n="fTitleEn"></label><input id="bTitleEn" dir="ltr" lang="en">
+    <label for="bTitleAr" data-i18n="fTitleAr"></label><input id="bTitleAr" dir="rtl" lang="ar">
+    <label for="bTaglineEn" data-i18n="fTaglineEn"></label><input id="bTaglineEn" dir="ltr" lang="en">
+    <label for="bTaglineAr" data-i18n="fTaglineAr"></label><input id="bTaglineAr" dir="rtl" lang="ar">
     <label for="bLogoFile" data-i18n="fLogoUpload"></label>
     <div class="selected" style="font-weight:400">
       <img id="logoPreview" alt="" width="64" height="64" style="border-radius:12px;object-fit:cover" hidden>

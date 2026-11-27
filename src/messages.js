@@ -1,5 +1,30 @@
 import { parseSlot, groupByDate } from './slots.js';
 
+/**
+ * A text setting is either a plain string or { en: '...', ar: '...' }.
+ * Returns the viewer's language, else any language that has text, else ''.
+ */
+export function localized(value, lang) {
+  if (value == null) return '';
+  if (typeof value !== 'object') return String(value).trim();
+  const own = value[lang];
+  if (own && String(own).trim()) return String(own).trim();
+  for (const v of Object.values(value)) if (v && String(v).trim()) return String(v).trim();
+  return '';
+}
+
+/** True when a text setting has text in at least one language. */
+export function hasText(value) {
+  return localized(value, '') !== '';
+}
+
+/** All distinct texts, default language first (for the browser tab and link previews). */
+export function allTexts(value, defaultLang) {
+  if (value == null || typeof value !== 'object') return localized(value, defaultLang) ? [localized(value, defaultLang)] : [];
+  const keys = [defaultLang, ...Object.keys(value).filter((k) => k !== defaultLang)];
+  return [...new Set(keys.map((k) => String(value[k] ?? '').trim()).filter(Boolean))];
+}
+
 export function localeFor(lang) {
   return lang === 'ar' ? 'ar-u-nu-latn' : lang;
 }

@@ -10,7 +10,7 @@ You send a client your open time slots as **one link** over WhatsApp or email. T
 - **Clients see only what you offer.** A link shows exactly the times you ticked; a damaged link shows "not valid", never your full schedule. The home page does not list your times: it offers **Ask for an available time** (the client sends you a message and you reply with a link) and a **Provider** button for you. Listing all open times on the home page is an option you can switch on in setup.
 - **Request, not auto-booking.** A booking is a request until you reply to confirm it. With the optional Cloudflare admin mode you can mark times as booked so they disappear from every link. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).
 - **Did it send?** After tapping WhatsApp or email, the client sees "Did your message go through?" with *Edit & resend*, *Try the other channel* and *Copy message*. Unsent details are kept in the browser.
-- **English and Arabic** (right-to-left) built in. Add a language by copying `src/locales/en.js`.
+- **English and Arabic** (right-to-left) built in, including your name, title and tagline in both languages: each visitor sees them in their own language. Add a language by copying `src/locales/en.js`.
 - Custom **logo, title, tagline, colour and link-preview thumbnail**.
 
 ## How it looks

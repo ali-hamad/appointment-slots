@@ -13,10 +13,9 @@ const ATTEMPT_KEY = 'prov:attempt';
 async function main() {
   const config = await loadConfig();
   if (needsSetup(config)) { location.replace('setup.html'); return; }
-  const { lang, t } = initShell(config);
+  const { lang, t, providerName } = initShell(config);
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
-  const providerName = config.provider?.name || '';
   const now = new Date();
   $('tzNote').textContent = t('tz', { tz });
   $('main').hidden = false;

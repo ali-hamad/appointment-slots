@@ -1,6 +1,7 @@
 // Copies the static site into dist/ and injects Open Graph / Twitter tags (from config.json) into dist/index.html.
 // Usage: node scripts/build.mjs [baseUrl]   e.g. https://owner.github.io/repo/
 // On Cloudflare Pages the base URL is read from CF_PAGES_URL.
+import { localized, allTexts } from '../src/messages.js';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 
 const baseUrl = ((process.argv[2] || process.env.CF_PAGES_URL || '')).replace(/\/?$/, '/').replace(/^\/$/, '');
@@ -22,6 +23,11 @@ if (dataUrl) {
   writeFileSync(`dist/${logoPath}`, Buffer.from(dataUrl[2], 'base64'));
 }
 
+const defaultLang = config.locale?.defaultLanguage || 'en';
+// Link previews and the browser tab are not language-aware, so show every language, default first.
+const title = allTexts(brand.title, defaultLang).join(' | ') || 'Book an appointment';
+const blurb = localized(brand.description, defaultLang) || localized(brand.tagline, defaultLang);
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const abs = (p) => (p && baseUrl ? new URL(p, baseUrl).href : '');
 const image = brand.thumbnail || logoPath || '';
@@ -30,20 +36,20 @@ if (!brand.thumbnail && logoPath.endsWith('.svg')) {
 }
 const tags = [
   ['og:type', 'website'],
-  ['og:title', brand.title || ''],
-  ['og:description', brand.description || brand.tagline || ''],
+  ['og:title', title],
+  ['og:description', blurb],
   ['og:url', baseUrl],
   ['og:image', abs(image)],
 ].filter(([, v]) => v);
 const meta = [
-  brand.description || brand.tagline ? `<meta name="description" content="${esc(brand.description || brand.tagline)}">` : '',
+  blurb ? `<meta name="description" content="${esc(blurb)}">` : '',
   ...tags.map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`),
   `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
   logoPath && existsSync(`dist/${logoPath}`) ? `<link rel="icon" href="${esc(logoPath)}">` : '',
 ].filter(Boolean).join('\n  ');
 
 let html = readFileSync('dist/index.html', 'utf8');
-html = html.replace(/<title>.*?<\/title>/, `<title>${esc(brand.title || 'Book an appointment')}</title>`);
+html = html.replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>`);
 html = html.replace('<!--og-->', meta);
 writeFileSync('dist/index.html', html);
 console.log(`Built dist/ (${tags.length} OG tags, base ${baseUrl || 'n/a'})`);

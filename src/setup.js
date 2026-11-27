@@ -61,11 +61,23 @@ async function main() {
 
   // fill from config
   let logoData = config.brand?.logo?.startsWith('data:') ? config.brand.logo : '';
-  $('pName').value = config.provider?.name || '';
+  // A text setting may be a plain string or { en, ar }; a plain string goes to whichever language it is written in.
+  const split = (v) => {
+    if (v && typeof v === 'object') return { en: v.en || '', ar: v.ar || '' };
+    const text = String(v || '');
+    return /[\u0600-\u06FF]/.test(text) ? { en: '', ar: text } : { en: text, ar: '' };
+  };
+  const fillPair = (id, v) => { const p = split(v); $(id + 'En').value = p.en; $(id + 'Ar').value = p.ar; };
+  const readPair = (id) => {
+    const en = $(id + 'En').value.trim();
+    const ar = $(id + 'Ar').value.trim();
+    return en && ar ? { en, ar } : en || ar; // keep config.json simple when only one language is used
+  };
+  fillPair('pName', config.provider?.name);
   $('pWa').value = config.provider?.whatsapp || '';
   $('pEmail').value = config.provider?.email || '';
-  $('bTitle').value = fresh && config.brand?.title === 'Book an appointment' ? '' : config.brand?.title || '';
-  $('bTagline').value = config.brand?.tagline || '';
+  fillPair('bTitle', fresh && config.brand?.title === 'Book an appointment' ? '' : config.brand?.title);
+  fillPair('bTagline', config.brand?.tagline);
   $('bAccent').value = config.brand?.accent || '#0f766e';
   const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   $('lTz').value = fresh && (!config.locale?.timeZone || config.locale.timeZone === 'UTC') ? browserTz : config.locale?.timeZone || browserTz;
@@ -110,9 +122,9 @@ async function main() {
       wk[row.dataset.day] = q('c') && q('e') ? [withLen(q('a'), q('c')), withLen(q('e'), q('b'))] : [withLen(q('a'), q('b'))];
     });
     return {
-      provider: { name: $('pName').value.trim(), whatsapp: $('pWa').value.trim(), email: $('pEmail').value.trim() },
+      provider: { name: readPair('pName'), whatsapp: $('pWa').value.trim(), email: $('pEmail').value.trim() },
       brand: {
-        title: $('bTitle').value.trim() || 'Book an appointment', tagline: $('bTagline').value.trim(),
+        title: readPair('bTitle') || 'Book an appointment', tagline: readPair('bTagline'),
         description: config.brand?.description || '', logo: logoData || (config.brand?.logo && !config.brand.logo.startsWith('data:') ? config.brand.logo : ''),
         accent: $('bAccent').value,
       },

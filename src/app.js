@@ -16,7 +16,7 @@ const DRAFT_KEY = 'draft:booking';
 
 async function main() {
   const config = await loadConfig();
-  const { lang, t } = initShell(config);
+  const { lang, t, providerName } = initShell(config);
   if (needsSetup(config)) { show('setup'); return; }
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
@@ -88,7 +88,7 @@ async function main() {
     const asking = state.mode === 'ask';
     const tpl = msgTemplate(config, lang, asking ? 'ask' : 'booking');
     let text = fillTemplate(tpl, {
-      provider: provider.name || '', slot: state.slot ? formatSlot(state.slot, lang) : '', name: v.name, phone: v.phone, note: v.note,
+      provider: providerName, slot: state.slot ? formatSlot(state.slot, lang) : '', name: v.name, phone: v.phone, note: v.note,
     });
     if (v.note && !tpl.includes('{note}')) text += `\n${msgTemplate(config, lang, 'noteLabel')}: ${v.note}`;
     return text;
@@ -96,7 +96,7 @@ async function main() {
   function subject() {
     const asking = state.mode === 'ask';
     return fillTemplate(msgTemplate(config, lang, asking ? 'askSubject' : 'bookingSubject'), {
-      slot: state.slot ? formatSlot(state.slot, lang) : '', provider: provider.name || '',
+      slot: state.slot ? formatSlot(state.slot, lang) : '', provider: providerName,
     });
   }
   function hrefs() {
@@ -191,8 +191,8 @@ async function main() {
     safeDel(DRAFT_KEY);
     state.attempted = false;
     $('doneBody').textContent = state.mode === 'ask'
-      ? t('askDoneBody', { provider: provider.name || '' })
-      : t('doneBody', { provider: provider.name || '', slot: formatSlot(state.slot, lang) });
+      ? t('askDoneBody', { provider: providerName })
+      : t('doneBody', { provider: providerName, slot: formatSlot(state.slot, lang) });
     show('done');
   });
   $('editBtn').addEventListener('click', () => { state.attempted = false; saveDraft(); show('form'); });

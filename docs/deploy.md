@@ -43,3 +43,14 @@ npm run build      # creates dist/
 ```
 
 Upload the `dist/` folder to Netlify Drop, Cloudflare Pages direct upload, or any static host. You get the same static behaviour as option A.
+
+## Config reference: names in two languages
+
+`provider.name`, `brand.title`, `brand.tagline` and `brand.description` can each be plain text or one text per language:
+
+```json
+"provider": { "name": { "en": "Dr. Layla", "ar": "د. ليلى" } },
+"brand": { "title": { "en": "Layla Dental Clinic", "ar": "عيادة ليلى للأسنان" } }
+```
+
+A visitor sees their own language, or the other one if theirs is missing. Link previews (WhatsApp) cannot know the viewer's language, so they show every language in the title, default language first.

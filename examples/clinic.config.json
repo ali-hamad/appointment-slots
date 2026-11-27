@@ -1,13 +1,37 @@
 {
-  "provider": { "name": "Dr. Sample", "whatsapp": "+1 555 010 0000", "email": "clinic@example.com" },
+  "provider": {
+    "name": {
+      "en": "Dr. Sample",
+      "ar": "د. سامبل"
+    },
+    "whatsapp": "+1 555 010 0000",
+    "email": "clinic@example.com"
+  },
   "brand": {
-    "title": "Sample Clinic",
-    "tagline": "Book your appointment in a minute",
-    "description": "Pick a time that suits you and send your request on WhatsApp.",
+    "title": {
+      "en": "Sample Clinic",
+      "ar": "عيادة سامبل"
+    },
+    "tagline": {
+      "en": "Book your appointment in a minute",
+      "ar": "احجز موعدك في دقيقة"
+    },
+    "description": {
+      "en": "Pick a time that suits you and send your request on WhatsApp.",
+      "ar": "اختر الوقت المناسب وأرسل طلبك عبر واتساب."
+    },
     "logo": "assets/logo.svg",
     "accent": "#0f766e"
   },
-  "locale": { "defaultLanguage": "en", "languages": ["en", "ar"], "timeZone": "UTC", "defaultCountryCode": "1" },
+  "locale": {
+    "defaultLanguage": "en",
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "timeZone": "UTC",
+    "defaultCountryCode": "1"
+  },
   "schedule": {
     "slotMinutes": 30,
     "daysAhead": 7,
@@ -15,12 +39,51 @@
     "daysOff": [],
     "week": {
       "sun": [],
-      "mon": [["09:10", "13:00", 10], ["16:00", "19:00"]],
-      "tue": [["09:00", "13:00"], ["16:00", "19:00"]],
-      "wed": [["09:00", "13:00"]],
-      "thu": [["09:00", "13:00"], ["16:00", "19:00"]],
+      "mon": [
+        [
+          "09:10",
+          "13:00",
+          10
+        ],
+        [
+          "16:00",
+          "19:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "13:00"
+        ],
+        [
+          "16:00",
+          "19:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "13:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "13:00"
+        ],
+        [
+          "16:00",
+          "19:00"
+        ]
+      ],
       "fri": [],
-      "sat": [["10:15", "14:00", 15]]
+      "sat": [
+        [
+          "10:15",
+          "14:00",
+          15
+        ]
+      ]
     }
   },
   "messages": {}

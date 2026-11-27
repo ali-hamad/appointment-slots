@@ -20,7 +20,7 @@ Replace `<you>` and `<repo>` below with your GitHub username and repository name
 
 ### 3. Fill in your details
 1. On your site, tap **Start setup** (or open `https://<you>.github.io/<repo>/setup.html`).
-2. Fill in: your name or clinic name, your **WhatsApp number with country code**, email (optional), page title, tagline, logo (choose an image from your phone), colour, time zone, and your weekly hours. Slot length can be any number of minutes, and each day can have its own.
+2. Fill in: your name or clinic name, page title and tagline (each in **English and Arabic**; one language is enough if you use only one), your **WhatsApp number with country code**, email (optional), logo (choose an image from your phone), colour, time zone, and your weekly hours. Slot length can be any number of minutes, and each day can have its own.
 3. Tap **Preview my page** to see exactly what clients will see. Fix anything you do not like.
 4. Tap **Copy config.json**.
 
@@ -55,6 +55,9 @@ Put `https://<you>.github.io/<repo>/` on your profile or business card. Visitors
 Open `setup.html`, change what you need, tap **Copy config.json**, then repeat **Part 1, step 4** (edit `config.json` on GitHub and paste). Your changes show after about a minute.
 
 You can also edit `config.json` directly on GitHub if you only need a small change, such as adding days off: `"daysOff": ["2026-12-25"]`.
+
+## Two languages
+Visitors can switch between English and Arabic with the button at the top of the page, and they see your name, title and tagline in the language they chose. The message that opens in WhatsApp or email is written in the language the page is showing. When you send times to a patient from `provider.html`, switch the page to the patient's language first if you want the message in that language.
 
 ## Troubleshooting
 

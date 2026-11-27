@@ -1,7 +1,7 @@
 // Browser-side shared helpers: config, language, branding, storage, small DOM utilities.
 import { en } from './locales/en.js';
 import { ar } from './locales/ar.js';
-import { fillTemplate } from './messages.js';
+import { fillTemplate, localized, hasText } from './messages.js';
 
 export const LOCALES = { en, ar };
 
@@ -11,7 +11,7 @@ export function safeSet(key, value) { try { localStorage.setItem(key, value); } 
 /** The page counts as set up once the Provider has a name and at least one way to be contacted. */
 export function needsSetup(config) {
   const p = config.provider || {};
-  return !(String(p.name || '').trim() && (String(p.whatsapp || '').trim() || String(p.email || '').trim()));
+  return !(hasText(p.name) && (String(p.whatsapp || '').trim() || String(p.email || '').trim()));
 }
 
 /** Set when a Cloudflare backend (functions/api) answers; stays false on plain GitHub Pages. */
@@ -106,10 +106,11 @@ export function initShell(config) {
   html.dir = LOCALES[lang].dir;
   const brand = config.brand || {};
   if (brand.accent) document.documentElement.style.setProperty('--accent', brand.accent);
-  document.title = brand.title || 'Appointments';
+  const title = localized(brand.title, lang) || t('defaultTitle');
+  document.title = title;
   const $ = (id) => document.getElementById(id);
-  if ($('brandTitle')) $('brandTitle').textContent = brand.title || '';
-  if ($('brandTagline')) $('brandTagline').textContent = brand.tagline || '';
+  if ($('brandTitle')) $('brandTitle').textContent = title;
+  if ($('brandTagline')) $('brandTagline').textContent = localized(brand.tagline, lang);
   if ($('brandLogo')) {
     if (brand.logo) { $('brandLogo').src = brand.logo; $('brandLogo').hidden = false; } else { $('brandLogo').hidden = true; }
   }
@@ -124,7 +125,7 @@ export function initShell(config) {
     } else btn.hidden = true;
   }
   applyI18n(document, t);
-  return { lang, t };
+  return { lang, t, providerName: localized(config.provider?.name, lang) };
 }
 
 export async function copyText(text) {

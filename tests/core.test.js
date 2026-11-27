@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { zonedNow, generateSlots, isFuture, groupByDate, expandRange } from '../src/slots.js';
 import { encodeOffer, decodeOffer } from '../src/offer.js';
 import { normalizePhone, isValidPhone, whatsappLink, mailtoLink } from '../src/links.js';
-import { fillTemplate, formatSlot, formatSlotList } from '../src/messages.js';
+import { fillTemplate, formatSlot, formatSlotList, localized, hasText, allTexts } from '../src/messages.js';
 
 const week = { mon: [['09:00', '12:00'], ['16:00', '18:00']], tue: [['09:00', '10:00']] };
 
@@ -154,4 +154,21 @@ test('regular runs compress in links and in the message text', () => {
   assert.equal(text.split('\n').length, 1);
   assert.equal(decodeOffer('v1.20261201-610~890~0', new Date('2026-11-30T06:00:00Z'), 'UTC'), null);
   assert.equal(decodeOffer('v1.20261201-890~610~10', new Date('2026-11-30T06:00:00Z'), 'UTC'), null);
+});
+
+test('names can be plain text or per-language, with fallback', () => {
+  const name = { en: 'Dr. Layla', ar: 'د. ليلى' };
+  assert.equal(localized(name, 'ar'), 'د. ليلى');
+  assert.equal(localized(name, 'en'), 'Dr. Layla');
+  assert.equal(localized({ en: 'Only English', ar: '' }, 'ar'), 'Only English'); // falls back
+  assert.equal(localized({ ar: 'عربي فقط' }, 'en'), 'عربي فقط');
+  assert.equal(localized('Plain', 'ar'), 'Plain');
+  assert.equal(localized(undefined, 'en'), '');
+  assert.equal(hasText({ en: '', ar: ' ' }), false);
+  assert.equal(hasText({ en: '', ar: 'x' }), true);
+  assert.equal(hasText('x'), true);
+  assert.deepEqual(allTexts(name, 'ar'), ['د. ليلى', 'Dr. Layla']);
+  assert.deepEqual(allTexts({ en: 'Same', ar: 'Same' }, 'en'), ['Same']);
+  assert.deepEqual(allTexts('Plain', 'en'), ['Plain']);
+  assert.deepEqual(allTexts('', 'en'), []);
 });
