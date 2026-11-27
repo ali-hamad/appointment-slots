@@ -24,8 +24,21 @@
     <div class="row"><a class="btn primary" href="setup.html" data-i18n="startSetup"></a></div>
   </section>
 
+  <!-- home: the client asks for times; the provider goes to the provider tool -->
+  <section id="view-home" class="card" hidden>
+    <h2 data-i18n="homeTitle"></h2>
+    <p class="muted" data-i18n="homeHelp"></p>
+    <div class="stack">
+      <button id="homeAsk" type="button" class="btn wa" data-i18n="homeAsk"></button>
+      <button id="homeSee" type="button" class="btn" data-i18n="homeSee" hidden></button>
+    </div>
+    <hr class="sep">
+    <a id="homeProvider" class="btn ghost" href="provider.html" data-i18n="homeProvider"></a>
+  </section>
+
   <!-- 1. Pick a slot -->
   <section id="view-pick" class="card" hidden>
+    <button id="pickBack" type="button" class="ghost" data-i18n="askBack" hidden></button>
     <h2 data-i18n="pickTitle"></h2>
     <p id="expiryNote" class="muted" hidden></p>
     <p class="muted" data-i18n="disclaimer"></p>
@@ -43,14 +56,15 @@
   <!-- 2. Details form -->
   <section id="view-form" class="card" hidden>
     <div id="draftBanner" class="banner" hidden data-i18n="draftRestored"></div>
-    <div class="selected"><span><span class="muted" data-i18n="selected"></span><br><span id="selSlot"></span></span>
+    <div id="selRow" class="selected"><span><span class="muted" data-i18n="selected"></span><br><span id="selSlot"></span></span>
       <button id="changeBtn" type="button" data-i18n="change"></button></div>
+    <button id="askBack" type="button" class="ghost" data-i18n="askBack" hidden></button>
     <h2 style="margin-top:16px" data-i18n="yourDetails"></h2>
     <label for="fName" data-i18n="name"></label>
     <input id="fName" autocomplete="name">
     <label for="fPhone" data-i18n="phone"></label>
     <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr">
-    <label for="fNote" data-i18n="note"></label>
+    <label id="noteLabel" for="fNote" data-i18n="note"></label>
     <input id="fNote">
     <p id="formError" class="error" role="alert"></p>
     <div class="row">

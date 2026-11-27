@@ -28,7 +28,7 @@ Do this once; afterwards the Provider never needs GitHub or code.
 6. Redeploy (**Deployments → Retry**, or push any commit).
 7. Open `https://<project>.pages.dev/setup.html`, fill in the form, and tap **Save to my site**. It asks for the admin password once and remembers it on that device.
 
-Then, on `/provider.html`, **Mark booked times** lets the Provider tap times that are taken. They disappear from every Offer link and from the public page.
+Then, on `/provider.html`, **Mark booked times** lets the Provider tap times that are taken. They disappear from every Offer link and from the optional open-times list on the home page.
 
 Notes:
 - The dashboard labels can change; the names that matter are `SLOTS_KV` and `ADMIN_PASSWORD`.

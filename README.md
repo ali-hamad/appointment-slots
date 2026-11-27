@@ -7,7 +7,7 @@ You send a client your open time slots as **one link** over WhatsApp or email. T
 - **Offer links** carry exactly the slots you chose. They expire after the last slot passes, or earlier if you set a time limit (2 hours to 7 days, or custom).
 - **Any time, any length.** Working hours can start at any minute (10:10, 11:15) with any slot length (10, 15, 20 minutes), per day. When sending, add extra one-off times or fill a range, e.g. "10:10 to 15:00 every 10 minutes".
 - **Mobile first.** Clients and the Provider mostly use phones; every page is designed for a phone screen first.
-- **Clients see only what you offer.** A link shows exactly the times you ticked; a damaged link shows "not valid", never your full schedule. The public page (all open times, for visitors without a link) can be switched off in setup.
+- **Clients see only what you offer.** A link shows exactly the times you ticked; a damaged link shows "not valid", never your full schedule. The home page does not list your times: it offers **Ask for an available time** (the client sends you a message and you reply with a link) and a **Provider** button for you. Listing all open times on the home page is an option you can switch on in setup.
 - **Request, not auto-booking.** A booking is a request until you reply to confirm it. With the optional Cloudflare admin mode you can mark times as booked so they disappear from every link. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).
 - **Did it send?** After tapping WhatsApp or email, the client sees "Did your message go through?" with *Edit & resend*, *Try the other channel* and *Copy message*. Unsent details are kept in the browser.
 - **English and Arabic** (right-to-left) built in. Add a language by copying `src/locales/en.js`.
@@ -26,10 +26,11 @@ Screenshots are from a phone, using the sample clinic in [examples/clinic.config
   </tr>
 </table>
 
-**2. The client chooses and sends the request.** The link shows only the offered times. The client picks one, enters a name and phone, and sends the request on WhatsApp or email. Then the app asks whether it went through, with *Edit & resend* if it did not.
+**2. The client asks, or chooses from the times offered.** The home page lets a visitor ask for a time (and gives you a button to the provider tool). A link you send shows only the offered times. The client picks one, enters a name and phone, and sends the request on WhatsApp or email. Then the app asks whether it went through, with *Edit & resend* if it did not.
 
 <table>
   <tr>
+    <td align="center"><img src="docs/images/0-home.jpg" width="200" alt="Home page: ask for an available time, or provider"><br><sub>Home page</sub></td>
     <td align="center"><img src="docs/images/3-client-choose-time.jpg" width="200" alt="Client: only the offered times"><br><sub>Only offered times</sub></td>
     <td align="center"><img src="docs/images/4-client-details.jpg" width="200" alt="Client: name, phone and send buttons"><br><sub>Name, phone, send</sub></td>
     <td align="center"><img src="docs/images/5-client-did-it-send.jpg" width="200" alt="Client: did your message go through?"><br><sub>Did it send?</sub></td>
@@ -49,7 +50,7 @@ A filled-in example is in [examples/clinic.config.json](examples/clinic.config.j
 Then:
 
 - Bookmark `https://<you>.github.io/<repo>/provider.html`. Untick slots you don't want to offer, choose how long the link stays valid, and tap **WhatsApp**, **Email** or **Share**.
-- Put `https://<you>.github.io/<repo>/` on your profile or business card as your public booking page.
+- Put `https://<you>.github.io/<repo>/` on your profile or business card. Visitors can ask you for a time; you reply with a link.
 
 The logo you choose on the setup page is resized in your browser and stored inside `config.json`; the build turns it into a real image file for the browser tab icon and the WhatsApp link preview. (If you point `brand.logo` at an SVG file instead, WhatsApp ignores it for previews; use a PNG or JPG.)
 

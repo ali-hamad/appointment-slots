@@ -75,7 +75,7 @@ async function main() {
   $('sDays').value = config.schedule?.daysAhead || 7;
   $('sNotice').value = config.schedule?.minNoticeMinutes ?? 120;
   $('sOff').value = (config.schedule?.daysOff || []).join(', ');
-  $('sPublic').checked = config.publicPage !== false;
+  $('sPublic').checked = config.publicPage === true;
   document.querySelectorAll('#sched .d').forEach((row) => {
     const ranges = week[row.dataset.day] || [];
     row.querySelector('.on').checked = ranges.length > 0;

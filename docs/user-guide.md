@@ -14,8 +14,9 @@ Replace `<you>` and `<repo>` below with your GitHub username and repository name
 ### 2. Turn the site on
 1. In your new repository, open **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Open the **Actions** tab. Wait for **Deploy to GitHub Pages** to show a green tick (about a minute). If it shows red the first time, tap it and choose **Re-run all jobs** after the Pages setting above is saved.
-4. Your site address is `https://<you>.github.io/<repo>/`. Open it. It will say **This page is not set up yet**.
+3. Open the **Actions** tab. If a banner asks you to enable workflows, tap **I understand my workflows, go ahead and enable them**.
+4. A new copy has not been deployed yet, so start it yourself: tap **Deploy to GitHub Pages** in the left list, then **Run workflow → Run workflow**. Wait about a minute and refresh until it shows a green tick. If it shows red, check that Pages is set to **GitHub Actions** (step 2) and tap **Re-run all jobs**.
+5. Your site address is `https://<you>.github.io/<repo>/`. Open it. It will say **This page is not set up yet**.
 
 ### 3. Fill in your details
 1. On your site, tap **Start setup** (or open `https://<you>.github.io/<repo>/setup.html`).
@@ -48,7 +49,7 @@ The patient sees **only the times you offered**.
 The patient chooses a time and sends you a WhatsApp or email message with their name, phone and the time they picked. **That is a request, not a confirmed appointment.** Reply to confirm it (or say the time is taken). When you offer times to the next patient, untick the ones you already confirmed.
 
 ### Share your booking page
-Put `https://<you>.github.io/<repo>/` on your profile or business card. Visitors see your open times for the coming days. If you prefer people to only book through links you send, turn off **Show all open times on my public page** in setup.
+Put `https://<you>.github.io/<repo>/` on your profile or business card. Visitors see a home page with **Ask for an available time**: they enter their name and phone, and send you a WhatsApp or email message asking for times. You then reply by sending them a link from `provider.html`. The home page also has an **I am the provider** button that opens the provider tool. If you would rather let visitors see all your open times, switch on **Also let visitors see all my open times on the home page** in setup (off by default).
 
 ## Part 3. Changing your details later
 Open `setup.html`, change what you need, tap **Copy config.json**, then repeat **Part 1, step 4** (edit `config.json` on GitHub and paste). Your changes show after about a minute.

@@ -21,7 +21,7 @@ The Provider's recurring working days, hours, slot length, breaks and days off, 
 _Avoid_: Schedule, availability rules
 
 **Setup**:
-The first-run step where the Provider enters name, contact, branding and hours, producing the configuration the site runs on. Until it is done, the Public Page shows a prompt to start it.
+The first-run step where the Provider enters name, contact, branding and hours, producing the configuration the site runs on. Until it is done, the Home Page shows a prompt to start it.
 _Avoid_: Onboarding, installation
 
 **Extra Slot**:
@@ -33,16 +33,20 @@ The set of Slots the Provider chose to send to a Client, delivered as a shareabl
 _Avoid_: Availability message, invitation
 
 **Booked Slot**:
-A Slot the Provider has marked as taken (admin mode only), so it is no longer offered on any link or on the Public Page.
+A Slot the Provider has marked as taken (admin mode only), so it is no longer offered on any link or in the Home Page's optional list.
 _Avoid_: Reserved, blocked
 
 **Expiry**:
 The moment an Offer stops being usable: when its last Slot passes, or earlier if the Provider set a time limit.
 _Avoid_: Timeout, validity
 
-**Public Page**:
-The permanent page that shows the Weekly Template's open Slots for the next few days, independent of any Offer.
-_Avoid_: Homepage, calendar
+**Home Page**:
+The page a Client reaches without an Offer link. It offers a Time Request and a way for the Provider to reach the provider tool; it lists open Slots only if the Provider switched that on.
+_Avoid_: Public Page, landing page, calendar
+
+**Time Request**:
+A prefilled WhatsApp or email message from a Client asking the Provider to send available times. The Provider replies with an Offer.
+_Avoid_: Inquiry, availability request
 
 **Booking Request**:
 A prefilled WhatsApp or email message from a Client to the Provider naming the chosen Slot, the Client's name and phone. It is not a booking until the Provider confirms.
