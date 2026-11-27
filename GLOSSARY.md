@@ -1,0 +1,45 @@
+# Appointment Slots
+
+A free, forkable booking page for anyone who sells their time. A Provider offers open Slots to Clients, who pick one and send a Booking Request to the Provider over WhatsApp or email.
+
+## Language
+
+**Provider**:
+The person or business whose time is booked (e.g. the doctor). Owns one deployment of the app.
+_Avoid_: Doctor, owner, admin, user
+
+**Client**:
+A person who books time with the Provider.
+_Avoid_: Patient, customer, visitor
+
+**Slot**:
+A single bookable block of time on a specific date, with a fixed length.
+_Avoid_: Appointment, time, opening
+
+**Weekly Template**:
+The Provider's recurring working days, hours, slot length, breaks and days off, from which candidate Slots are generated.
+_Avoid_: Schedule, availability rules
+
+**Offer**:
+The set of Slots the Provider chose to send to a Client, delivered as a shareable link.
+_Avoid_: Availability message, invitation
+
+**Public Page**:
+The permanent page that shows the Weekly Template's open Slots for the next few days, independent of any Offer.
+_Avoid_: Homepage, calendar
+
+**Booking Request**:
+A prefilled WhatsApp or email message from a Client to the Provider naming the chosen Slot, the Client's name and phone. It is not a booking until the Provider confirms.
+_Avoid_: Booking, reservation, appointment
+
+**Draft**:
+A Booking Request or Offer that has been composed but not yet marked as sent; it stays editable and resendable until the sender confirms it went out.
+_Avoid_: Pending message
+
+**Confirmation**:
+The Provider's reply that accepts a Booking Request, turning the Slot into an Appointment.
+_Avoid_: Approval
+
+**Appointment**:
+A Slot that the Provider has confirmed for a Client.
+_Avoid_: Booking, reservation
