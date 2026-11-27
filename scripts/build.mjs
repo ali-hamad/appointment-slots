@@ -1,8 +1,9 @@
 // Copies the static site into dist/ and injects Open Graph / Twitter tags (from config.json) into dist/index.html.
 // Usage: node scripts/build.mjs [baseUrl]   e.g. https://owner.github.io/repo/
+// On Cloudflare Pages the base URL is read from CF_PAGES_URL.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 
-const baseUrl = (process.argv[2] || '').replace(/\/?$/, '/');
+const baseUrl = ((process.argv[2] || process.env.CF_PAGES_URL || '')).replace(/\/?$/, '/').replace(/^\/$/, '');
 const config = JSON.parse(readFileSync('config.json', 'utf8'));
 const brand = config.brand || {};
 
@@ -35,7 +36,7 @@ const tags = [
   ['og:image', abs(image)],
 ].filter(([, v]) => v);
 const meta = [
-  `<meta name="description" content="${esc(brand.description || brand.tagline || '')}">`,
+  brand.description || brand.tagline ? `<meta name="description" content="${esc(brand.description || brand.tagline)}">` : '',
   ...tags.map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`),
   `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
   logoPath && existsSync(`dist/${logoPath}`) ? `<link rel="icon" href="${esc(logoPath)}">` : '',

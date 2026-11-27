@@ -14,6 +14,9 @@ export function needsSetup(config) {
   return !(String(p.name || '').trim() && (String(p.whatsapp || '').trim() || String(p.email || '').trim()));
 }
 
+/** Set when a Cloudflare backend (functions/api) answers; stays false on plain GitHub Pages. */
+export const backend = { available: false };
+
 export async function loadConfig() {
   // ?preview=1 shows the config currently being edited on the setup page (stored by it in this browser).
   if (new URLSearchParams(location.search).get('preview')) {
@@ -22,9 +25,49 @@ export async function loadConfig() {
       if (draft) return draft;
     } catch { /* fall back to the saved config */ }
   }
+  // Admin mode: a saved config lives in the backend. On static hosting this call just 404s.
+  try {
+    const r = await fetch('api/config', { cache: 'no-store' });
+    if (r.ok && (r.headers.get('content-type') || '').includes('json')) {
+      const j = await r.json();
+      if (j.backend) { backend.available = true; if (j.config) return j.config; }
+    }
+  } catch { /* no backend */ }
   const res = await fetch('config.json', { cache: 'no-cache' });
   if (!res.ok) throw new Error(`config.json: HTTP ${res.status}`);
   return res.json();
+}
+
+/** Slots the Provider marked as booked (admin mode only). Never throws. */
+export async function loadBooked() {
+  if (!backend.available) return [];
+  try {
+    const r = await fetch('api/booked', { cache: 'no-store' });
+    const j = await r.json();
+    return Array.isArray(j.booked) ? j.booked : [];
+  } catch { return []; }
+}
+
+/** Calls an admin API route with the saved password, asking for it (once) when missing or wrong. */
+export async function adminFetch(path, { method = 'POST', body } = {}, t) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let pw = safeGet('adminPw');
+    if (!pw || attempt > 0) {
+      pw = window.prompt(t('adminPrompt'));
+      if (!pw) return { ok: false, status: 0, error: 'cancelled' };
+    }
+    const r = await fetch(path, {
+      method,
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${pw}` },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (r.status === 401) { safeDel('adminPw'); continue; }
+    if (r.ok) safeSet('adminPw', pw);
+    let data = {};
+    try { data = await r.json(); } catch { /* ignore */ }
+    return { ok: r.ok, status: r.status, data, error: data.error };
+  }
+  return { ok: false, status: 401, error: 'Wrong password' };
 }
 
 export function pickLang(config) {

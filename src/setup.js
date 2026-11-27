@@ -1,5 +1,5 @@
 // Setup form: edits a copy of config.json in the browser and lets the Provider save it to the repo.
-import { loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet } from './common.js';
+import { loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch } from './common.js';
 import { DAY_KEYS, generateSlots } from './slots.js';
 
 const $ = (id) => document.getElementById(id);
@@ -75,6 +75,7 @@ async function main() {
   $('sDays').value = config.schedule?.daysAhead || 7;
   $('sNotice').value = config.schedule?.minNoticeMinutes ?? 120;
   $('sOff').value = (config.schedule?.daysOff || []).join(', ');
+  $('sPublic').checked = config.publicPage !== false;
   document.querySelectorAll('#sched .d').forEach((row) => {
     const ranges = week[row.dataset.day] || [];
     row.querySelector('.on').checked = ranges.length > 0;
@@ -124,6 +125,7 @@ async function main() {
         minNoticeMinutes: Number($('sNotice').value) || 0,
         daysOff: $('sOff').value.split(/[\s,;]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), week: wk,
       },
+      publicPage: $('sPublic').checked,
       messages: config.messages || {},
     };
   }
@@ -154,6 +156,17 @@ async function main() {
     if (await copyText($('out').value)) { $('cp').textContent = t('copied'); setTimeout(() => { $('cp').textContent = t('copyConfig'); }, 1500); }
   });
   $('gh').href = githubEditUrl();
+  if (backend.available) {
+    // Admin mode: save straight to the site, no GitHub needed.
+    $('saveSite').hidden = false;
+    $('dl').classList.remove('primary');
+    $('saveSite').addEventListener('click', async () => {
+      $('saveMsg').className = 'error'; $('saveMsg').textContent = '';
+      const r = await adminFetch('api/config', { method: 'PUT', body: build() }, t);
+      if (r.ok) { $('saveMsg').className = 'ok'; $('saveMsg').textContent = t('savedOk'); }
+      else if (r.error !== 'cancelled') $('saveMsg').textContent = t('saveFail', { err: r.error || r.status });
+    });
+  }
   update();
 }
 

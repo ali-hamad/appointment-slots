@@ -24,6 +24,8 @@ button:hover, .btn:hover { border-color: var(--accent); }
 .slot { padding: 10px 4px; white-space: nowrap; }
 .slot[aria-pressed="true"], .slot.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .slot.extra { border-style: dashed; }
+.slot.booked { text-decoration: line-through; opacity: .45; background: transparent; color: var(--muted); border-color: var(--border); }
+.slot.booked.pick { opacity: .8; border-color: var(--danger); }
 details > summary { min-height: 44px; display: flex; align-items: center; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .btn.wa { background: #25d366; border-color: #25d366; color: #06310f; font-weight: 600; }

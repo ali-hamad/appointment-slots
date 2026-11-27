@@ -1,5 +1,5 @@
 // Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
-import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup } from './common.js';
+import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch } from './common.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays } from './slots.js';
 import { encodeOffer } from './offer.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
@@ -24,13 +24,16 @@ async function main() {
   const base = generateSlots(config.schedule || {}, now, tz);
   let extras = [];
   try { extras = JSON.parse(safeGet(EXTRA_KEY) || '[]').filter((s) => isFuture(s, now, tz)); } catch { /* ignore */ }
-  const merged = () => [...new Set([...base, ...extras])].sort();
+  // Admin mode only: times the Provider marked as booked. Shown struck through, never offered.
+  const booked = new Set((await loadBooked()).filter((s) => isFuture(s, now, tz)));
+  let bookMode = false;
+  const merged = () => [...new Set([...base, ...extras, ...booked])].sort();
   let all = merged();
 
   // Remember what was UNticked, so newly appearing days start ticked (everything offered by default).
   let unticked = [];
   try { unticked = JSON.parse(safeGet(SEL_KEY) || '[]'); } catch { /* ignore */ }
-  const selected = new Set(all.filter((s) => !unticked.includes(s)));
+  const selected = new Set(all.filter((s) => !unticked.includes(s) && !booked.has(s)));
   let lastLink = '';
   let dirty = false; // true once the Provider hand-edits the message
   let channel = null;
@@ -47,7 +50,7 @@ async function main() {
     return hours ? new Date(Date.now() + hours * 3600000) : null;
   }
 
-  const currentSlots = () => all.filter((s) => selected.has(s));
+  const currentSlots = () => all.filter((s) => selected.has(s) && !booked.has(s));
   function buildLink() {
     const expiresAt = expiryDate();
     return pageBase + '#o=' + encodeOffer(currentSlots(), expiresAt ? { expiresAt } : {});
@@ -81,7 +84,7 @@ async function main() {
     const h = hrefs($('msg').value);
     $('sendWa').href = h.wa;
     $('sendMail').href = h.mail;
-    $('count').textContent = t('selectedCount', { n: selected.size });
+    $('count').textContent = t('selectedCount', { n: currentSlots().length });
     const exp = expiryDate();
     $('expiryInfo').textContent = exp
       ? t('expiresAt', { when: new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : lang, { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(exp) })
@@ -97,25 +100,47 @@ async function main() {
       `<div class="day">${esc(formatDay(date, lang))}</div><div class="times">` +
       times.map((tm) => {
         const s = `${date}T${tm}`;
-        const on = selected.has(s);
-        return `<button type="button" class="slot${on ? ' on' : ''}${extras.includes(s) ? ' extra' : ''}" data-slot="${s}" aria-pressed="${on}">${esc(formatTime(tm, lang))}</button>`;
+        const isBooked = booked.has(s);
+        const on = selected.has(s) && !isBooked;
+        return `<button type="button" class="slot${on ? ' on' : ''}${extras.includes(s) ? ' extra' : ''}${isBooked ? ' booked' : ''}" data-slot="${s}" aria-pressed="${on}">${esc(formatTime(tm, lang))}</button>`;
       }).join('') + '</div>').join('');
   }
   function paint() {
     document.querySelectorAll('.slot').forEach((b) => {
-      const on = selected.has(b.dataset.slot);
+      const on = selected.has(b.dataset.slot) && !booked.has(b.dataset.slot);
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
     });
   }
-  $('days').addEventListener('click', (e) => {
+  $('days').addEventListener('click', async (e) => {
     const b = e.target.closest('.slot');
     if (!b) return;
     const s = b.dataset.slot;
+    if (bookMode) {
+      const makeBooked = !booked.has(s);
+      const r = await adminFetch('api/booked', { body: { slot: s, booked: makeBooked } }, t);
+      if (!r.ok) { if (r.error !== 'cancelled') $('error').textContent = t('saveFail', { err: r.error || r.status }); return; }
+      $('error').textContent = '';
+      if (makeBooked) { booked.add(s); selected.delete(s); } else { booked.delete(s); selected.add(s); }
+      renderGrid(); refresh();
+      return;
+    }
+    if (booked.has(s)) return;
     if (selected.has(s)) selected.delete(s); else selected.add(s);
     paint(); refresh();
   });
-  $('allBtn').addEventListener('click', () => { all.forEach((s) => selected.add(s)); paint(); refresh(); });
+  $('allBtn').addEventListener('click', () => { all.forEach((s) => { if (!booked.has(s)) selected.add(s); }); paint(); refresh(); });
+  if (backend.available) {
+    $('bookBtn').hidden = false;
+    $('bookBtn').addEventListener('click', () => {
+      bookMode = !bookMode;
+      $('bookBtn').textContent = t(bookMode ? 'doneBooking' : 'markBooked');
+      $('bookBtn').classList.toggle('primary', bookMode);
+      $('bookHint').hidden = !bookMode;
+      document.querySelectorAll('.slot.booked').forEach((b) => b.classList.toggle('pick', bookMode));
+      $('days').classList.toggle('booking', bookMode);
+    });
+  }
   $('noneBtn').addEventListener('click', () => { selected.clear(); paint(); refresh(); });
 
   // --- extra times: any day, any start minute, any length
@@ -133,7 +158,7 @@ async function main() {
     if (!added.length) { $('xError').textContent = t('xErrRange'); return; }
     extras = [...new Set([...extras, ...added])];
     all = merged();
-    added.forEach((s) => selected.add(s));
+    added.forEach((s) => { if (!booked.has(s)) selected.add(s); });
     renderGrid(); refresh();
     $('xError').textContent = t('xAdded', { n: added.length });
   });
@@ -153,7 +178,7 @@ async function main() {
 
   // --- sending
   function guard(e) {
-    if (!selected.size) { e.preventDefault(); $('error').textContent = t('noneSelected'); return false; }
+    if (!currentSlots().length) { e.preventDefault(); $('error').textContent = t('noneSelected'); return false; }
     $('error').textContent = '';
     refresh(); // fresh expiry timestamp at the moment of sending
     return true;
@@ -192,7 +217,7 @@ async function main() {
   if (navigator.share) {
     $('shareBtn').hidden = false;
     $('shareBtn').addEventListener('click', async () => {
-      if (!selected.size) { $('error').textContent = t('noneSelected'); return; }
+      if (!currentSlots().length) { $('error').textContent = t('noneSelected'); return; }
       refresh();
       try { await navigator.share({ text: $('msg').value }); channel = 'wa'; prepareCheck(); $('check').hidden = false; } catch { /* cancelled */ }
     });

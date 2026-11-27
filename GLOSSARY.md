@@ -32,6 +32,10 @@ _Avoid_: Custom slot, manual slot
 The set of Slots the Provider chose to send to a Client, delivered as a shareable link.
 _Avoid_: Availability message, invitation
 
+**Booked Slot**:
+A Slot the Provider has marked as taken (admin mode only), so it is no longer offered on any link or on the Public Page.
+_Avoid_: Reserved, blocked
+
 **Expiry**:
 The moment an Offer stops being usable: when its last Slot passes, or earlier if the Provider set a time limit.
 _Avoid_: Timeout, validity

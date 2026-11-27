@@ -7,13 +7,38 @@ You send a client your open time slots as **one link** over WhatsApp or email. T
 - **Offer links** carry exactly the slots you chose. They expire after the last slot passes, or earlier if you set a time limit (2 hours to 7 days, or custom).
 - **Any time, any length.** Working hours can start at any minute (10:10, 11:15) with any slot length (10, 15, 20 minutes), per day. When sending, add extra one-off times or fill a range, e.g. "10:10 to 15:00 every 10 minutes".
 - **Mobile first.** Clients and the Provider mostly use phones; every page is designed for a phone screen first.
-- **Public page** shows your weekly hours for the next few days, for clients who just visit your site.
-- **Request, not auto-booking.** A booking is a request until you reply to confirm it. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).
+- **Clients see only what you offer.** A link shows exactly the times you ticked; a damaged link shows "not valid", never your full schedule. The public page (all open times, for visitors without a link) can be switched off in setup.
+- **Request, not auto-booking.** A booking is a request until you reply to confirm it. With the optional Cloudflare admin mode you can mark times as booked so they disappear from every link. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).
 - **Did it send?** After tapping WhatsApp or email, the client sees "Did your message go through?" with *Edit & resend*, *Try the other channel* and *Copy message*. Unsent details are kept in the browser.
 - **English and Arabic** (right-to-left) built in. Add a language by copying `src/locales/en.js`.
 - Custom **logo, title, tagline, colour and link-preview thumbnail**.
 
+## How it looks
+
+Screenshots are from a phone, using the sample clinic in [examples/clinic.config.json](examples/clinic.config.json).
+
+**1. The Provider offers times.** Open `provider.html`, untick the times that are taken, choose how long the link stays valid, and send it by WhatsApp or email. The client sees only the times you left ticked.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/1-provider-pick-times.jpg" width="240" alt="Provider: untick the times that are taken"><br><sub>Pick the times to offer</sub></td>
+    <td align="center"><img src="docs/images/2-provider-send.jpg" width="240" alt="Provider: set expiry and send by WhatsApp or email"><br><sub>Set the expiry and send</sub></td>
+  </tr>
+</table>
+
+**2. The client chooses and sends the request.** The link shows only the offered times. The client picks one, enters a name and phone, and sends the request on WhatsApp or email. Then the app asks whether it went through, with *Edit & resend* if it did not.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/3-client-choose-time.jpg" width="200" alt="Client: only the offered times"><br><sub>Only offered times</sub></td>
+    <td align="center"><img src="docs/images/4-client-details.jpg" width="200" alt="Client: name, phone and send buttons"><br><sub>Name, phone, send</sub></td>
+    <td align="center"><img src="docs/images/5-client-did-it-send.jpg" width="200" alt="Client: did your message go through?"><br><sub>Did it send?</sub></td>
+  </tr>
+</table>
+
 ## Quick start
+
+Other ways to deploy, including a Cloudflare option where the Provider edits settings and marks booked times right in the web page, are in [docs/deploy.md](docs/deploy.md).
 
 1. Click **Use this template** to copy this repo to your GitHub account.
 2. In your copy: **Settings → Pages → Build and deployment → Source: GitHub Actions**.

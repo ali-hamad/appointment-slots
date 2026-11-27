@@ -13,7 +13,10 @@
   },
   "locale": {
     "defaultLanguage": "en",
-    "languages": ["en", "ar"],
+    "languages": [
+      "en",
+      "ar"
+    ],
     "timeZone": "UTC",
     "defaultCountryCode": ""
   },
@@ -24,13 +27,34 @@
     "daysOff": [],
     "week": {
       "sun": [],
-      "mon": [["09:00", "17:00"]],
-      "tue": [["09:00", "17:00"]],
-      "wed": [["09:00", "17:00"]],
-      "thu": [["09:00", "17:00"]],
+      "mon": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
       "fri": [],
       "sat": []
     }
   },
-  "messages": {}
+  "messages": {},
+  "publicPage": true
 }

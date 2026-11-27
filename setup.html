@@ -50,17 +50,20 @@
     <label for="sDays" data-i18n="fDaysAhead"></label><input id="sDays" type="number" min="1" max="60">
     <label for="sNotice" data-i18n="fMinNotice"></label><input id="sNotice" type="number" min="0" step="15">
     <label for="sOff" data-i18n="fDaysOff"></label><input id="sOff" dir="ltr" placeholder="2026-12-25, 2027-01-01">
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="sPublic" type="checkbox" style="margin-top:4px"><span data-i18n="fPublicPage"></span></label>
     <div id="sched" class="sched" style="margin-top:12px"></div>
     <p id="preview" class="muted"></p>
   </form>
 
   <section class="card">
     <div class="row">
+      <button id="saveSite" type="button" class="btn primary" data-i18n="saveSite" hidden></button>
       <button id="previewBtn" type="button" class="btn" data-i18n="previewBtn"></button>
       <button id="dl" type="button" class="btn primary" data-i18n="download"></button>
       <button id="cp" type="button" data-i18n="copyConfig"></button>
       <a id="gh" class="btn" target="_blank" rel="noopener" data-i18n="editOnGithub"></a>
     </div>
+    <p id="saveMsg" class="error" role="status"></p>
     <p class="muted" data-i18n="setupNext"></p>
     <textarea id="out" readonly dir="ltr" style="font-family:ui-monospace,monospace;min-height:220px"></textarea>
   </section>

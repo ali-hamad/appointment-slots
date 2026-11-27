@@ -1,5 +1,5 @@
 // Client page: shows the Public Page or an Offer, collects details, builds the Booking Request.
-import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup } from './common.js';
+import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, loadBooked } from './common.js';
 import { generateSlots, groupByDate } from './slots.js';
 import { decodeOffer } from './offer.js';
 import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
@@ -30,6 +30,21 @@ async function main() {
   const hash = new URLSearchParams(location.hash.slice(1));
   const offer = hash.has('o') ? decodeOffer(hash.get('o'), now, tz) : null;
   let slots;
+  if (hash.has('o') && !offer) {
+    // A link that cannot be read must never fall back to showing every open time.
+    $('emptyTitle').textContent = t('invalidTitle');
+    $('emptyBody').textContent = t('invalidBody');
+    renderContact();
+    show('empty');
+    return;
+  }
+  if (!offer && config.publicPage === false) {
+    $('emptyTitle').textContent = t('offersOnlyTitle');
+    $('emptyBody').textContent = t('offersOnlyBody');
+    renderContact();
+    show('empty');
+    return;
+  }
   if (offer) {
     if (offer.expired) {
       $('emptyTitle').textContent = t('expiredTitle');
@@ -49,6 +64,10 @@ async function main() {
   } else {
     slots = generateSlots(config.schedule || {}, now, tz);
   }
+
+  // Admin mode: times the Provider marked as booked are no longer offered.
+  const bookedSet = new Set(await loadBooked());
+  if (bookedSet.size) slots = slots.filter((s) => !bookedSet.has(s));
 
   function renderContact() {
     const row = $('contactRow');
