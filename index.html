@@ -17,23 +17,20 @@
 
   <p id="fatal" class="error" hidden></p>
 
-  <!-- first run: nothing configured yet -->
-  <section id="view-setup" class="card" hidden>
-    <h2 data-i18n="setupNeededTitle"></h2>
-    <p class="muted" data-i18n="setupNeededBody"></p>
-    <div class="row"><a class="btn primary" href="setup.html" data-i18n="startSetup"></a></div>
-  </section>
-
   <!-- home: the client asks for times; the provider goes to the provider tool -->
   <section id="view-home" class="card" hidden>
     <h2 data-i18n="homeTitle"></h2>
+    <p id="homeNotice" class="banner" hidden></p>
     <p class="muted" data-i18n="homeHelp"></p>
     <div class="stack">
       <button id="homeAsk" type="button" class="btn wa" data-i18n="homeAsk"></button>
       <button id="homeSee" type="button" class="btn" data-i18n="homeSee" hidden></button>
     </div>
     <hr class="sep">
-    <a id="homeProvider" class="btn ghost" href="provider.html" data-i18n="homeProvider"></a>
+    <div class="stack">
+      <a id="homeProvider" class="btn ghost" href="provider.html" data-i18n="homeProvider"></a>
+      <a id="homeSetup" class="btn ghost" href="setup.html" data-i18n="homeSetup"></a>
+    </div>
   </section>
 
   <!-- 1. Pick a slot -->

@@ -10,14 +10,24 @@ import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
 import { normalizePhone, isValidPhone, whatsappLink, mailtoLink } from './links.js';
 
 const $ = (id) => document.getElementById(id);
-const VIEWS = ['setup', 'home', 'pick', 'empty', 'form', 'check', 'done'];
+const VIEWS = ['home', 'pick', 'empty', 'form', 'check', 'done'];
 const show = (name) => VIEWS.forEach((v) => { $('view-' + v).hidden = v !== name; });
 const DRAFT_KEY = 'draft:booking';
 
 async function main() {
   const config = await loadConfig();
   const { lang, t, providerName } = initShell(config);
-  if (needsSetup(config)) { show('setup'); return; }
+  if (needsSetup(config)) {
+    // Fresh copy: the home page still shows every option, with a notice and Setup highlighted.
+    $('homeNotice').textContent = `${t('setupNeededTitle')}. ${t('setupNeededBody')}`;
+    $('homeNotice').hidden = false;
+    $('homeAsk').disabled = true;
+    $('homeSetup').classList.add('primary');
+    $('homeSetup').classList.remove('ghost');
+    $('homeSetup').textContent = t('startSetup');
+    show('home');
+    return;
+  }
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
   const provider = config.provider || {};

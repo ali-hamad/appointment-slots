@@ -72,6 +72,7 @@ export const en = {
     homeHelp: 'Ask us for a time and we will send you the available times. Already have a link from us? Open it to choose a time.',
     homeAsk: 'Ask for an available time',
     homeSee: 'See open times',
+    homeSetup: 'Setup',
     homeProvider: 'I am the provider: send available times',
     askBack: 'Back',
     askNote: 'When would suit you? (optional)',
