@@ -76,6 +76,7 @@ export const ar = {
     fSlotMin: 'مدة الموعد (دقائق)',
     fDaysAhead: 'عدد الأيام القادمة',
     fMinNotice: 'الحد الأدنى للإشعار المسبق (دقائق)',
+    fDaysOff: 'أيام الإجازة (YYYY-MM-DD، مفصولة بفواصل)',
     day_sun: 'الأحد', day_mon: 'الاثنين', day_tue: 'الثلاثاء', day_wed: 'الأربعاء',
     day_thu: 'الخميس', day_fri: 'الجمعة', day_sat: 'السبت',
     open: 'مفتوح', from: 'من', to: 'إلى', breakFrom: 'استراحة من', breakTo: 'استراحة إلى',

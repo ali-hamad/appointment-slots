@@ -45,6 +45,7 @@ async function main() {
   $('sSlot').value = config.schedule?.slotMinutes || 30;
   $('sDays').value = config.schedule?.daysAhead || 7;
   $('sNotice').value = config.schedule?.minNoticeMinutes ?? 120;
+  $('sOff').value = (config.schedule?.daysOff || []).join(', ');
   document.querySelectorAll('#sched .d').forEach((row) => {
     const ranges = week[row.dataset.day] || [];
     row.querySelector('.on').checked = ranges.length > 0;
@@ -72,7 +73,7 @@ async function main() {
       },
       schedule: {
         slotMinutes: Number($('sSlot').value) || 30, daysAhead: Number($('sDays').value) || 7,
-        minNoticeMinutes: Number($('sNotice').value) || 0, daysOff: config.schedule?.daysOff || [], week: wk,
+        minNoticeMinutes: Number($('sNotice').value) || 0, daysOff: $('sOff').value.split(/[\s,;]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), week: wk,
       },
       messages: config.messages || {},
     };

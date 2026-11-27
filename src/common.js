@@ -6,8 +6,7 @@ import { fillTemplate } from './messages.js';
 export const LOCALES = { en, ar };
 
 export function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
-export function safeSet(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } }
-export function safeDel(key) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
+export function safeSet(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } }export function safeDel(key) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
 
 export async function loadConfig() {
   const res = await fetch('config.json', { cache: 'no-cache' });

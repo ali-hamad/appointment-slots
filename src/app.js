@@ -17,7 +17,7 @@ async function main() {
   const cc = config.locale?.defaultCountryCode || '';
   const provider = config.provider || {};
   const now = new Date();
-  const state = { slot: null, channel: null };
+  const state = { slot: null, channel: null, attempted: false };
 
   const hasWa = Boolean(provider.whatsapp);
   const hasMail = Boolean(provider.email);
@@ -102,7 +102,11 @@ async function main() {
     if (hasMail) $('sendMail').href = h.mail;
   }
 
-  function saveDraft() { safeSet(DRAFT_KEY, JSON.stringify({ slot: state.slot, ...val() })); }
+  // Draft also records whether a send was attempted, so a reload (phones often reload on return
+  // from WhatsApp) lands on "Did it send?" instead of silently on the form.
+  function saveDraft() {
+    safeSet(DRAFT_KEY, JSON.stringify({ slot: state.slot, ...val(), status: state.attempted ? 'attempted' : 'composed', channel: state.channel }));
+  }
 
   // --- selection
   function selectSlot(slot) {
@@ -133,6 +137,7 @@ async function main() {
       $('fPhone').value = '+' + normalizePhone(v.phone, cc);
       refreshLinks();
       state.channel = channel;
+      state.attempted = true;
       saveDraft();
       setTimeout(() => { prepareCheck(); show('check'); }, 400);
     };
@@ -154,10 +159,11 @@ async function main() {
 
   $('yesBtn').addEventListener('click', () => {
     safeDel(DRAFT_KEY);
+    state.attempted = false;
     $('doneBody').textContent = t('doneBody', { provider: provider.name || '', slot: formatSlot(state.slot, lang) });
     show('done');
   });
-  $('editBtn').addEventListener('click', () => show('form'));
+  $('editBtn').addEventListener('click', () => { state.attempted = false; saveDraft(); show('form'); });
   $('copyBtn').addEventListener('click', async () => {
     const ok = await copyText(bookingText());
     if (ok) { $('copyBtn').textContent = t('copied'); setTimeout(() => { $('copyBtn').textContent = t('copyMsg'); }, 1500); }
@@ -175,7 +181,12 @@ async function main() {
     if (d && slots.includes(d.slot)) {
       $('fName').value = d.name || ''; $('fPhone').value = d.phone || ''; $('fNote').value = d.note || '';
       selectSlot(d.slot);
-      $('draftBanner').hidden = false;
+      if (d.status === 'attempted' && (d.channel === 'wa' || d.channel === 'mail')) {
+        state.attempted = true; state.channel = d.channel;
+        prepareCheck(); show('check');
+      } else {
+        $('draftBanner').hidden = false;
+      }
       return;
     }
   } catch { /* ignore a corrupt draft */ }

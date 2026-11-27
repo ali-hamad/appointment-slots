@@ -76,6 +76,7 @@ export const en = {
     fSlotMin: 'Slot length (minutes)',
     fDaysAhead: 'Days ahead to show',
     fMinNotice: 'Minimum notice (minutes)',
+    fDaysOff: 'Days off (YYYY-MM-DD, separated by commas)',
     day_sun: 'Sunday', day_mon: 'Monday', day_tue: 'Tuesday', day_wed: 'Wednesday',
     day_thu: 'Thursday', day_fri: 'Friday', day_sat: 'Saturday',
     open: 'Open', from: 'From', to: 'To', breakFrom: 'Break from', breakTo: 'Break to',

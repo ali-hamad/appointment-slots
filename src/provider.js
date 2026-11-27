@@ -1,12 +1,13 @@
 // Provider tool: pick slots, set link expiry, send the Offer by WhatsApp / email / share sheet.
-import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, copyText } from './common.js';
+import { loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText } from './common.js';
 import { generateSlots, groupByDate } from './slots.js';
 import { encodeOffer } from './offer.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
 import { whatsappLink, mailtoLink, looksLikeEmail, isValidPhone, normalizePhone } from './links.js';
 
 const $ = (id) => document.getElementById(id);
-const SEL_KEY = 'prov:selected';
+const SEL_KEY = 'prov:unticked';
+const ATTEMPT_KEY = 'prov:attempt';
 
 async function main() {
   const config = await loadConfig();
@@ -18,10 +19,10 @@ async function main() {
   $('main').hidden = false;
 
   const all = generateSlots(config.schedule || {}, new Date(), tz);
-  let saved = [];
-  try { saved = JSON.parse(safeGet(SEL_KEY) || '[]'); } catch { /* ignore */ }
-  const keep = saved.filter((s) => all.includes(s));
-  const selected = new Set(keep.length ? keep : all);
+  // Remember what was UNticked, so newly appearing days start ticked (everything offered by default).
+  let unticked = [];
+  try { unticked = JSON.parse(safeGet(SEL_KEY) || '[]'); } catch { /* ignore */ }
+  const selected = new Set(all.filter((s) => !unticked.includes(s)));
   let lastLink = '';
   let dirty = false; // true once the Provider hand-edits the message
   let channel = null;
@@ -82,7 +83,7 @@ async function main() {
     $('expiryInfo').textContent = exp
       ? t('expiresAt', { when: new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : lang, { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(exp) })
       : '';
-    safeSet(SEL_KEY, JSON.stringify([...selected]));
+    safeSet(SEL_KEY, JSON.stringify(all.filter((s) => !selected.has(s))));
   }
 
   // --- slot grid
@@ -126,6 +127,7 @@ async function main() {
   }
   function afterSend(ch) {
     channel = ch;
+    safeSet(ATTEMPT_KEY, ch); // survives a reload when the phone switches apps
     setTimeout(() => { prepareCheck(); $('check').hidden = false; $('check').scrollIntoView({ behavior: 'smooth' }); }, 400);
   }
   $('sendWa').addEventListener('click', (e) => { if (guard(e)) afterSend('wa'); });
@@ -139,9 +141,10 @@ async function main() {
     b.onclick = () => { channel = other; setTimeout(prepareCheck, 0); };
   }
 
-  $('yesBtn').addEventListener('click', () => { $('sentNote').hidden = false; $('anotherBtn').hidden = false; });
-  $('editBtn').addEventListener('click', () => { $('check').hidden = true; $('msg').focus(); });
+  $('yesBtn').addEventListener('click', () => { safeDel(ATTEMPT_KEY); $('sentNote').hidden = false; $('anotherBtn').hidden = false; });
+  $('editBtn').addEventListener('click', () => { safeDel(ATTEMPT_KEY); $('check').hidden = true; $('msg').focus(); });
   $('anotherBtn').addEventListener('click', () => {
+    safeDel(ATTEMPT_KEY);
     $('recipient').value = ''; $('sentNote').hidden = true; $('anotherBtn').hidden = true; $('check').hidden = true;
     refresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
@@ -163,6 +166,8 @@ async function main() {
   }
 
   refresh();
+  const pending = safeGet(ATTEMPT_KEY);
+  if (pending === 'wa' || pending === 'mail') { channel = pending; prepareCheck(); $('check').hidden = false; }
 }
 
 main().catch((err) => {
