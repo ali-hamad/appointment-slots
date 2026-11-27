@@ -24,6 +24,10 @@ _Avoid_: Schedule, availability rules
 The set of Slots the Provider chose to send to a Client, delivered as a shareable link.
 _Avoid_: Availability message, invitation
 
+**Expiry**:
+The moment an Offer stops being usable: when its last Slot passes, or earlier if the Provider set a time limit.
+_Avoid_: Timeout, validity
+
 **Public Page**:
 The permanent page that shows the Weekly Template's open Slots for the next few days, independent of any Offer.
 _Avoid_: Homepage, calendar

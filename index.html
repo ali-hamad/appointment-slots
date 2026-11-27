@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book an appointment</title>
+  <!--og-->
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <img id="brandLogo" alt="" hidden>
+    <div class="titles"><h1 id="brandTitle"></h1><p id="brandTagline"></p></div>
+    <button id="langBtn" type="button" hidden></button>
+  </header>
+
+  <p id="fatal" class="error" hidden></p>
+
+  <!-- 1. Pick a slot -->
+  <section id="view-pick" class="card" hidden>
+    <h2 data-i18n="pickTitle"></h2>
+    <p id="expiryNote" class="muted" hidden></p>
+    <p class="muted" data-i18n="disclaimer"></p>
+    <p id="tzNote" class="muted"></p>
+    <div id="days"></div>
+  </section>
+
+  <!-- empty / expired -->
+  <section id="view-empty" class="card" hidden>
+    <h2 id="emptyTitle"></h2>
+    <p id="emptyBody" class="muted"></p>
+    <div class="row" id="contactRow"></div>
+  </section>
+
+  <!-- 2. Details form -->
+  <section id="view-form" class="card" hidden>
+    <div id="draftBanner" class="banner" hidden data-i18n="draftRestored"></div>
+    <div class="selected"><span><span class="muted" data-i18n="selected"></span><br><span id="selSlot"></span></span>
+      <button id="changeBtn" type="button" data-i18n="change"></button></div>
+    <h2 style="margin-top:16px" data-i18n="yourDetails"></h2>
+    <label for="fName" data-i18n="name"></label>
+    <input id="fName" autocomplete="name">
+    <label for="fPhone" data-i18n="phone"></label>
+    <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr">
+    <label for="fNote" data-i18n="note"></label>
+    <input id="fNote">
+    <p id="formError" class="error" role="alert"></p>
+    <div class="row">
+      <a id="sendWa" class="btn wa" target="_blank" rel="noopener" data-i18n="sendWa"></a>
+      <a id="sendMail" class="btn primary" data-i18n="sendMail"></a>
+    </div>
+  </section>
+
+  <!-- 3. Did it send? -->
+  <section id="view-check" class="card" hidden>
+    <h2 data-i18n="checkTitle"></h2>
+    <p class="muted" data-i18n="checkHelp"></p>
+    <div class="row">
+      <button id="yesBtn" type="button" class="primary btn" data-i18n="yesSent"></button>
+      <button id="editBtn" type="button" data-i18n="editResend"></button>
+    </div>
+    <div class="row">
+      <a id="otherBtn" class="btn ghost" target="_blank" rel="noopener"></a>
+      <button id="copyBtn" type="button" class="ghost" data-i18n="copyMsg"></button>
+    </div>
+  </section>
+
+  <!-- 4. Done -->
+  <section id="view-done" class="card" hidden>
+    <h2 class="ok" data-i18n="doneTitle"></h2>
+    <p id="doneBody"></p>
+    <button id="againBtn" type="button" data-i18n="newRequest"></button>
+  </section>
+</div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

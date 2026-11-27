@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Setup</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <img id="brandLogo" alt="" hidden>
+    <div class="titles"><h1 id="brandTitle"></h1><p id="brandTagline"></p></div>
+    <button id="langBtn" type="button" hidden></button>
+  </header>
+  <div class="nav" style="margin-bottom:8px"><a href="./" data-i18n="openPublic"></a><a href="provider.html" data-i18n="provTitle"></a></div>
+  <p id="fatal" class="error" hidden></p>
+
+  <section class="card">
+    <h2 data-i18n="setupTitle"></h2>
+    <p class="muted" data-i18n="setupHelp"></p>
+  </section>
+
+  <form id="form" class="card" autocomplete="off" onsubmit="return false">
+    <h2 data-i18n="secProvider"></h2>
+    <label for="pName" data-i18n="fProviderName"></label><input id="pName">
+    <label for="pWa" data-i18n="fWhatsapp"></label><input id="pWa" type="tel" dir="ltr" placeholder="+1 555 010 0000">
+    <label for="pEmail" data-i18n="fEmail"></label><input id="pEmail" type="email" dir="ltr">
+
+    <h2 style="margin-top:20px" data-i18n="secBrand"></h2>
+    <label for="bTitle" data-i18n="fTitle"></label><input id="bTitle">
+    <label for="bTagline" data-i18n="fTagline"></label><input id="bTagline">
+    <label for="bLogo" data-i18n="fLogo"></label><input id="bLogo" dir="ltr">
+    <label for="bThumb" data-i18n="fThumb"></label><input id="bThumb" dir="ltr">
+    <label for="bAccent" data-i18n="fAccent"></label><input id="bAccent" type="color">
+
+    <h2 style="margin-top:20px" data-i18n="secLocale"></h2>
+    <label for="lTz" data-i18n="fTimeZone"></label><input id="lTz" list="tzlist" dir="ltr"><datalist id="tzlist"></datalist>
+    <label for="lCc" data-i18n="fCountry"></label><input id="lCc" inputmode="numeric" dir="ltr">
+    <label for="lLang" data-i18n="fDefaultLang"></label><select id="lLang"></select>
+
+    <h2 style="margin-top:20px" data-i18n="secSchedule"></h2>
+    <label for="sSlot" data-i18n="fSlotMin"></label><input id="sSlot" type="number" min="5" step="5">
+    <label for="sDays" data-i18n="fDaysAhead"></label><input id="sDays" type="number" min="1" max="60">
+    <label for="sNotice" data-i18n="fMinNotice"></label><input id="sNotice" type="number" min="0" step="15">
+    <div id="sched" class="sched" style="margin-top:12px"></div>
+    <p id="preview" class="muted"></p>
+  </form>
+
+  <section class="card">
+    <div class="row">
+      <button id="dl" type="button" class="btn primary" data-i18n="download"></button>
+      <button id="cp" type="button" data-i18n="copyConfig"></button>
+      <a id="gh" class="btn" target="_blank" rel="noopener" data-i18n="editOnGithub"></a>
+    </div>
+    <p class="muted" data-i18n="setupNext"></p>
+    <textarea id="out" readonly dir="ltr" style="font-family:ui-monospace,monospace;min-height:220px"></textarea>
+  </section>
+</div>
+<script type="module" src="src/setup.js"></script>
+</body>
+</html>

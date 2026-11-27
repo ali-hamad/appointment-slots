@@ -1,0 +1,84 @@
+// Browser-side shared helpers: config, language, branding, storage, small DOM utilities.
+import { en } from './locales/en.js';
+import { ar } from './locales/ar.js';
+import { fillTemplate } from './messages.js';
+
+export const LOCALES = { en, ar };
+
+export function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
+export function safeSet(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } }
+export function safeDel(key) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
+
+export async function loadConfig() {
+  const res = await fetch('config.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`config.json: HTTP ${res.status}`);
+  return res.json();
+}
+
+export function pickLang(config) {
+  const available = (config.locale?.languages || ['en']).filter((l) => LOCALES[l]);
+  const q = new URLSearchParams(location.search).get('lang');
+  for (const c of [q, safeGet('lang'), config.locale?.defaultLanguage, 'en']) {
+    if (c && available.includes(c)) return c;
+  }
+  return available[0] || 'en';
+}
+
+export function makeT(lang) {
+  return (key, vars = {}) => fillTemplate(LOCALES[lang].ui[key] ?? LOCALES.en.ui[key] ?? key, vars);
+}
+
+/** Message templates: per-language override in config.messages, else the locale default. */
+export function msgTemplate(config, lang, key) {
+  return config.messages?.[lang]?.[key] ?? LOCALES[lang].messages[key];
+}
+
+export function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+export function applyI18n(root, t) {
+  root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+}
+
+/** Sets lang/dir, branding, accent colour, language switcher. Returns { lang, t }. */
+export function initShell(config) {
+  const lang = pickLang(config);
+  const t = makeT(lang);
+  const html = document.documentElement;
+  html.lang = lang;
+  html.dir = LOCALES[lang].dir;
+  const brand = config.brand || {};
+  if (brand.accent) document.documentElement.style.setProperty('--accent', brand.accent);
+  document.title = brand.title || 'Appointments';
+  const $ = (id) => document.getElementById(id);
+  if ($('brandTitle')) $('brandTitle').textContent = brand.title || '';
+  if ($('brandTagline')) $('brandTagline').textContent = brand.tagline || '';
+  if ($('brandLogo')) {
+    if (brand.logo) { $('brandLogo').src = brand.logo; $('brandLogo').hidden = false; } else { $('brandLogo').hidden = true; }
+  }
+  const available = (config.locale?.languages || ['en']).filter((l) => LOCALES[l]);
+  const other = available.find((l) => l !== lang);
+  const btn = $('langBtn');
+  if (btn) {
+    if (other) {
+      btn.hidden = false;
+      btn.textContent = LOCALES[other].ui.langSwitch;
+      btn.addEventListener('click', () => { safeSet('lang', other); location.reload(); });
+    } else btn.hidden = true;
+  }
+  applyI18n(document, t);
+  return { lang, t };
+}
+
+export async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}
