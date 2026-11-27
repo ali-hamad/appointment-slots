@@ -38,7 +38,7 @@ Screenshots are from a phone, using the sample clinic in [examples/clinic.config
 
 ## Quick start
 
-Other ways to deploy, including a Cloudflare option where the Provider edits settings and marks booked times right in the web page, are in [docs/deploy.md](docs/deploy.md).
+Step-by-step instructions for the person running the page (no coding needed) are in [docs/user-guide.md](docs/user-guide.md). Other ways to deploy, including a Cloudflare option where the Provider edits settings and marks booked times right in the web page, are in [docs/deploy.md](docs/deploy.md).
 
 1. Click **Use this template** to copy this repo to your GitHub account.
 2. In your copy: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
@@ -75,5 +75,9 @@ A one-tap "Confirm / Sorry, taken" reply helper for the Provider, an optional sh
 
 - Link expiry is checked in the client's browser, so it stops honest clients from using stale links but is not a security boundary.
 - The `/provider.html` and `/setup.html` pages have no login. They only build messages and a config file; they cannot change your site.
+
+## Contributing
+
+Only the owner can push to this repository; everyone else contributes by pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MIT licence. See [GLOSSARY.md](GLOSSARY.md) for the project's vocabulary.

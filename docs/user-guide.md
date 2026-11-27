@@ -1,0 +1,70 @@
+# User guide: using appointment-slots on GitHub
+
+For the person who runs the page (the Provider, for example a doctor) and whoever helps set it up. No coding is needed. All of it works from a phone or a computer.
+
+Replace `<you>` and `<repo>` below with your GitHub username and repository name. For example `https://ali-hamad.github.io/appointment-slots/`.
+
+## Part 1. One-time setup (about 10 minutes)
+
+### 1. Get your own copy
+1. Sign in to GitHub (create a free account if you do not have one).
+2. Open the template repository and tap **Use this template → Create a new repository**.
+3. Choose a name (for example `clinic-booking`), keep it **Public**, and tap **Create repository**.
+
+### 2. Turn the site on
+1. In your new repository, open **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open the **Actions** tab. Wait for **Deploy to GitHub Pages** to show a green tick (about a minute). If it shows red the first time, tap it and choose **Re-run all jobs** after the Pages setting above is saved.
+4. Your site address is `https://<you>.github.io/<repo>/`. Open it. It will say **This page is not set up yet**.
+
+### 3. Fill in your details
+1. On your site, tap **Start setup** (or open `https://<you>.github.io/<repo>/setup.html`).
+2. Fill in: your name or clinic name, your **WhatsApp number with country code**, email (optional), page title, tagline, logo (choose an image from your phone), colour, time zone, and your weekly hours. Slot length can be any number of minutes, and each day can have its own.
+3. Tap **Preview my page** to see exactly what clients will see. Fix anything you do not like.
+4. Tap **Copy config.json**.
+
+### 4. Save your details to GitHub
+1. In your repository, open the file **config.json** and tap the **pencil icon** (Edit this file).
+2. Select all the text, delete it, and **paste** what you copied.
+3. Tap **Commit changes…**, then **Commit changes** again.
+4. Wait about a minute. Open your site address: it now shows your page, with your name and logo.
+
+You are done with setup.
+
+## Part 2. Everyday use
+
+### Send available times to a patient
+1. Open `https://<you>.github.io/<repo>/provider.html` and **bookmark it** or add it to your phone's home screen (browser menu → *Add to Home Screen*).
+2. Untick the times that are already taken. Tap **Select none** and then tap only the times you want, if that is easier.
+3. Need a time that is not in your usual hours? Open **Add extra times**, pick a day, a start time, and optionally an end time and a length (for example 10:10 to 15:00 every 10 minutes), and tap **Add times**.
+4. Choose **Link valid for**: until the last time passes, or a limit such as 24 hours.
+5. Optional: type the patient's WhatsApp number or email so the message opens straight to them. Leave it empty to choose the contact inside WhatsApp.
+6. Tap **Send via WhatsApp** or **Send via email**. Your app opens with the message ready. Press Send there.
+7. Back in the page, tap **Yes, it was sent**. If something went wrong, tap **Edit & resend**, **Try email instead**, or **Copy message**.
+
+The patient sees **only the times you offered**.
+
+### When a patient replies
+The patient chooses a time and sends you a WhatsApp or email message with their name, phone and the time they picked. **That is a request, not a confirmed appointment.** Reply to confirm it (or say the time is taken). When you offer times to the next patient, untick the ones you already confirmed.
+
+### Share your booking page
+Put `https://<you>.github.io/<repo>/` on your profile or business card. Visitors see your open times for the coming days. If you prefer people to only book through links you send, turn off **Show all open times on my public page** in setup.
+
+## Part 3. Changing your details later
+Open `setup.html`, change what you need, tap **Copy config.json**, then repeat **Part 1, step 4** (edit `config.json` on GitHub and paste). Your changes show after about a minute.
+
+You can also edit `config.json` directly on GitHub if you only need a small change, such as adding days off: `"daysOff": ["2026-12-25"]`.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| The site shows a "404" page | Wait a minute after the first deploy, and check **Settings → Pages → Source: GitHub Actions**. |
+| Still shows "not set up yet" after saving | Make sure `config.json` has your name and a WhatsApp number or email. Wait a minute and refresh. |
+| Old information shows | Refresh the page, or open it in a private tab. Changes take about a minute to appear. |
+| WhatsApp does not open | Tap **Copy message** and paste it into WhatsApp yourself. Check the number includes the country code. |
+| A patient says the link does not work | The link may have expired (see **Link valid for**). Send a new one. |
+| The times are wrong by some hours | Set the right **time zone** in setup. |
+
+## Keeping your copy safe
+Only you (the repository owner) can change your copy. Other people can suggest changes only through a pull request, which you can ignore or accept. Do not add other people as collaborators unless you want them to be able to change your page.
