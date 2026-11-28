@@ -66,15 +66,8 @@ The PIN is a simple lock to keep curious visitors out, not strong security: only
 ## Default working week
 A new page starts with **Saturday to Thursday, 9:00 AM to 5:30 PM** in half-hour slots (Friday off). In setup you can untick days, change hours, add a break, or give a day its own slot length (for example 10 or 15 minutes).
 
-## Usage statistics (optional)
-Want to know how many people open your links? In setup, enter a **GoatCounter site code**:
-1. Create a free account at goatcounter.com and pick a site code (the part before `.goatcounter.com`).
-2. Paste the code into setup under **Usage statistics**, copy the config, and save it to GitHub as usual.
-3. Open your numbers from the **Usage statistics** link on the provider page.
-
-You will see visits to your home page and how many times these happened: *offer opened*, *offer expired or invalid*, *request started on WhatsApp or email*, *request confirmed sent*, and *offers you sent*. No cookies are used and no personal data is collected: never names, phone numbers, notes or the chosen times. Your own visits to the provider page are not counted. If you leave the code empty, nothing is tracked. Depending on where you work, you may want to mention statistics in your privacy notice.
-
-Note that "request confirmed sent" means the client tapped "Yes, it was sent": the app cannot see inside WhatsApp or email.
+## Anonymous usage counts
+This app can send **anonymous usage counts** to the people who maintain the software, so they can see whether it is being used. It only reports things like "a page was visited", "a link was opened" or "a request was sent", together with your site address. It **never** sends names, phone numbers, notes, your contact details or the times chosen, and it uses no cookies. Clients see a small line at the bottom of the page saying so, and you will see the same notice in setup. You can switch it off any time by adding `"telemetry": false` at the top level of `config.json` (next to `"provider"`). Details are in [telemetry.md](telemetry.md). Depending on where you work, you may want to mention this in your privacy notice.
 
 ## Two languages
 Visitors can switch between English and Arabic with the button at the top of the page, and they see your name, title and tagline in the language they chose. The message that opens in WhatsApp or email is written in the language the page is showing. When you send times to a patient from `provider.html`, switch the page to the patient's language first if you want the message in that language.

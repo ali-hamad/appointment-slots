@@ -65,4 +65,5 @@ input[type="color"] { padding: 2px; }
 @media (min-width: 480px) { .sched .d { grid-template-columns: repeat(3, 1fr); } }
 body.locked .wrap > :not(header.brand):not(#lockCard) { display: none !important; }
 #pinInput { font-size: 1.4rem; letter-spacing: .4em; text-align: center; }
+.footnote { max-width: 640px; margin: 0 auto; padding: 0 16px 24px; font-size: .8rem; }
 [hidden] { display: none !important; }

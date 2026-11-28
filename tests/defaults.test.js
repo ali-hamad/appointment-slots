@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { generateSlots, DAY_KEYS } from '../src/slots.js';
 import { verifyPin, hasPin, DEFAULT_PIN } from '../src/pin.js';
-import { analyticsUrl, isValidCode } from '../src/analytics.js';
 
 const config = JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
 
@@ -31,15 +30,4 @@ test('the shipped config has the default PIN 1234 (and not a plain-text PIN)', a
   assert.equal(await verifyPin('1234', config.provider.pin), true);
   assert.equal(await verifyPin('1235', config.provider.pin), false);
   assert.ok(!JSON.stringify(config).includes('"1234"'));
-});
-
-test('analytics is off unless a valid GoatCounter code is configured', () => {
-  assert.equal(analyticsUrl({}), '');
-  assert.equal(analyticsUrl({ analytics: { goatcounter: '' } }), '');
-  assert.equal(analyticsUrl({ analytics: { goatcounter: 'my-clinic' } }), 'https://my-clinic.goatcounter.com');
-  assert.equal(analyticsUrl({ analytics: { goatcounter: 'My-Clinic' } }), 'https://my-clinic.goatcounter.com');
-  for (const bad of ['a.b', 'x/y', 'evil.com/', '-x', 'a b', 'x'.repeat(60), '<script>']) {
-    assert.equal(isValidCode(bad), false, bad);
-    assert.equal(analyticsUrl({ analytics: { goatcounter: bad } }), '', bad);
-  }
 });

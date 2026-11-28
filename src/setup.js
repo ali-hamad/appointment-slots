@@ -1,7 +1,7 @@
 // Setup form: edits a copy of config.json in the browser and lets the Provider save it to the repo.
 import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch, requirePin } from './common.js';
 import { DAY_KEYS, generateSlots } from './slots.js';
-import { isValidCode } from './analytics.js';
+import { initTelemetry, track, showTelemetryNote } from './telemetry.js';
 import { hashPin, verifyPin, hasPin, isValidPin, DEFAULT_PIN } from './pin.js';
 
 const $ = (id) => document.getElementById(id);
@@ -39,6 +39,9 @@ async function main() {
   const { t } = initShell(config);
   const fresh = needsSetup(config);
   if (!fresh) await requirePin(config, t); // changing settings needs the PIN too
+  initTelemetry(config);
+  showTelemetryNote($('telemetryNote'), t('telemetrySetupNote'), t('learnMore'));
+  track(fresh ? 'setup-started' : 'setup-opened');
   $('welcome').hidden = !fresh;
 
   // time zones
@@ -110,7 +113,6 @@ async function main() {
   const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   $('lTz').value = fresh && (!config.locale?.timeZone || config.locale.timeZone === 'UTC') ? browserTz : config.locale?.timeZone || browserTz;
   $('lCc').value = config.locale?.defaultCountryCode || '';
-  $('aCode').value = config.analytics?.goatcounter || '';
   $('lLang').value = config.locale?.defaultLanguage || 'en';
   $('sSlot').value = config.schedule?.slotMinutes || 30;
   $('sDays').value = config.schedule?.daysAhead || 7;
@@ -170,14 +172,11 @@ async function main() {
         daysOff: $('sOff').value.split(/[\s,;]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), week: wk,
       },
       publicPage: $('sPublic').checked,
-      ...(isValidCode($('aCode').value) ? { analytics: { goatcounter: $('aCode').value.trim().toLowerCase() } } : {}),
       messages: config.messages || {},
     };
   }
 
   function update() {
-    const code = $('aCode').value.trim();
-    $('aMsg').textContent = code && !isValidCode(code) ? t('aInvalid') : '';
     const cfg = build();
     $('out').value = JSON.stringify(cfg, null, 2) + '\n';
     try {

@@ -7,7 +7,7 @@ import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet,
 import { generateSlots, groupByDate } from './slots.js';
 import { decodeOffer } from './offer.js';
 import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
-import { initAnalytics, track } from './analytics.js';
+import { initTelemetry, track, showTelemetryNote } from './telemetry.js';
 import { normalizePhone, isValidPhone, whatsappLink, mailtoLink } from './links.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,7 +19,9 @@ async function main() {
   if (!(await ensureFresh())) return;
   const config = await loadConfig();
   const { lang, t, providerName } = initShell(config);
-  initAnalytics(config);
+  initTelemetry(config);
+  showTelemetryNote($('telemetryNote'), t('telemetryNote'), t('learnMore'));
+  track('visit');
   if (needsSetup(config)) {
     // Fresh copy: the home page still shows every option, with a notice and Setup highlighted.
     $('homeNotice').textContent = `${t('setupNeededTitle')}. ${t('setupNeededBody')}`;
