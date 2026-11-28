@@ -37,9 +37,11 @@ test('the example clinic config is a complete site with the default PIN and is n
   assert.equal(typeof config.provider.name, 'object'); // bilingual
 });
 
-test('the release version is 1.0.0 and the package cannot be published by accident', () => {
+test('package.json matches the newest released version in the changelog, and cannot be published', () => {
   const pkg = read('package.json');
-  assert.equal(pkg.version, '1.0.0');
   assert.equal(pkg.private, true);
-  assert.match(readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8'), /## \[1\.0\.0\]/);
+  const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+  const newest = /^## \[(\d+\.\d+\.\d+)\]/m.exec(changelog)?.[1]; // first versioned heading ("Unreleased" is skipped)
+  assert.equal(pkg.version, newest);
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 });

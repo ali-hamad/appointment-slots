@@ -92,7 +92,7 @@ So the maintainer can tell whether the app is used at all, copies of this reposi
 
 ## Versions
 
-Current version: **1.0.0**. See [CHANGELOG.md](CHANGELOG.md) and the [Releases](https://github.com/ali-hamad/appointment-slots/releases) page. A copy made with *Use this template* is independent of this repository, so check the changelog for changes that need an update to your `config.json` (these bump the major version).
+Current version: **1.0.1**. See [CHANGELOG.md](CHANGELOG.md) and the [Releases](https://github.com/ali-hamad/appointment-slots/releases) page. A copy made with *Use this template* is independent of this repository, so check the changelog for changes that need an update to your `config.json` (these bump the major version).
 
 ## Contributing
 

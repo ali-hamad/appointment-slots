@@ -4,7 +4,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
-## [Unreleased]
+## [1.0.1] - 2026-11-28
+
+Patch release: PIN behaviour and documentation fixes. No change to `config.json` is needed.
 
 ### Changed
 - **Setup always asks for the PIN**, including the default 1234 and including on a brand-new copy of the template (it was open on a new copy).

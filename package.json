@@ -1,6 +1,6 @@
 {
   "name": "appointment-slots",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Free, forkable appointment booking over WhatsApp and email. Runs on GitHub Pages.",
   "type": "module",
   "license": "MIT",
