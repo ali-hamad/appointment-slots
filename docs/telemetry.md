@@ -21,6 +21,8 @@ Only an **event name** and a **site id**, through [GoatCounter](https://www.goat
 | `provider-opened` | the Provider unlocks the provider page |
 | `offer-sent-whatsapp`, `offer-sent-email` | the Provider taps Send on an offer |
 | `setup-started`, `setup-opened` | the setup page is opened (first time, or later) |
+| `extra-times-added` | the Provider adds extra times to an offer (the times themselves are not sent) |
+| `expiry-2h`, `expiry-6h`, `expiry-12h`, `expiry-24h`, `expiry-48h`, `expiry-72h`, `expiry-168h`, `expiry-custom` | the Provider picks how long the link is valid; only the option is sent, not the custom number |
 
 ## What is never sent
 Names, phone numbers, email addresses, notes, the times a client chose, the Provider's contact details, the PIN, or anything typed into a form. "Confirmed" only means the client tapped "Yes, it was sent": the app cannot see inside WhatsApp or email.
@@ -43,7 +45,7 @@ It is **off** until a GoatCounter site code is set, so nothing is reported by de
 ## The three numbers per provider
 The report groups usage per site (one site = one provider) into the three things the maintainer wants to know:
 
-1. **The doctor uses the tool and sends offers:** `tool opens` (provider page unlocked) and `offers sent` (Send tapped on an offer).
+1. **The doctor uses the tool and sends offers:** `tool opens` (provider page unlocked) and `offers sent` (Send tapped on an offer). Two provider features are also counted: `extra times` (extra times added) and `expiry set` (a link expiry chosen; the report's `--json` output shows which option).
 2. **Clients ask for a time:** `asks sent` (Send tapped) and `conf` ("Yes, it was sent" tapped).
 3. **Clients pick a slot and send it:** `picks sent` and `conf`, the same way.
 

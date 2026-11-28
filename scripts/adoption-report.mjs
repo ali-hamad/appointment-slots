@@ -40,6 +40,9 @@ export function summarize(hits) {
       // 3. clients pick a slot and send it
       picksSent: sum('booking-whatsapp', 'booking-email'),
       picksConfirmed: e['booking-confirmed'] || 0,
+      // provider features
+      extraTimesAdded: e['extra-times-added'] || 0,
+      expirySet: Object.entries(e).filter(([k]) => k.startsWith('expiry-')).reduce((n, [, v]) => n + v, 0),
       // context
       visitors: e.visit || 0, // anonymous visitors to the client pages
       linksOpened: e['offer-opened'] || 0, // clients who opened an offer link
@@ -131,10 +134,11 @@ async function main() {
   }
   console.log(`Sites reporting usage (forks + template copies): ${report.sitesReporting}, of which set up: ${report.sitesSetUp}\n`);
   const pad = (v, n) => String(v).padEnd(n);
-  console.log(`${pad('provider', 40)}${pad('tool opens', 12)}${pad('offers sent', 13)}${pad('asks sent/conf', 16)}picks sent/conf`);
-  for (const r of rows) console.log(`${pad(label(r.id), 40)}${pad(r.providerSessions, 12)}${pad(r.offersSent, 13)}${pad(`${r.asksSent}/${r.asksConfirmed}`, 16)}${r.picksSent}/${r.picksConfirmed}`);
+  console.log(`${pad('provider', 40)}${pad('tool opens', 12)}${pad('offers sent', 13)}${pad('asks sent/conf', 16)}${pad('picks sent/conf', 17)}${pad('extra times', 13)}expiry set`);
+  for (const r of rows) console.log(`${pad(label(r.id), 40)}${pad(r.providerSessions, 12)}${pad(r.offersSent, 13)}${pad(`${r.asksSent}/${r.asksConfirmed}`, 16)}${pad(`${r.picksSent}/${r.picksConfirmed}`, 17)}${pad(r.extraTimesAdded, 13)}${r.expirySet}`);
   console.log('\ntool opens = provider page unlocked; offers sent = Send tapped on an offer;');
   console.log('asks = clients asking for a time; picks = clients choosing a slot and sending it.');
+  console.log('extra times = the doctor added extra times to an offer; expiry set = the doctor chose a link expiry (which option is in the --json output).');
   console.log('"sent" = Send tapped; "conf" = client tapped "Yes, it was sent". Counts come from GoatCounter (see docs/telemetry.md).');
 }
 

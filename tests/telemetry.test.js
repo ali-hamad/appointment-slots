@@ -46,7 +46,7 @@ test('summarize groups events per site', () => {
   assert.deepEqual(rows[0], {
     id: 'alice.github.io~clinic', visitors: 40, linksOpened: 25, requestsConfirmed: 12,
     providerSessions: 12, offersSent: 22, asksSent: 0, asksConfirmed: 3, picksSent: 0, picksConfirmed: 9,
-    setUp: true, events: rows[0].events,
+    extraTimesAdded: 0, expirySet: 0, setUp: true, events: rows[0].events,
   });
   assert.equal(rows[1].id, 'bob.github.io~tutor');
   assert.equal(rows[1].setUp, false); // visited but the provider never opened setup or the provider page
@@ -78,4 +78,18 @@ test('asks and slot picks are reported separately, taps and confirmations apart'
   assert.equal(r.picksConfirmed, 6);
   assert.equal(r.providerSessions, 5);
   assert.equal(r.offersSent, 8);
+});
+
+test('extra times and expiry choices are counted per provider', () => {
+  const [r] = summarize([
+    { path: 'p/a.github.io~c/extra-times-added', count: 4 },
+    { path: 'p/a.github.io~c/expiry-24h', count: 3 },
+    { path: 'p/a.github.io~c/expiry-custom', count: 1 },
+    { path: 'p/a.github.io~c/expiry-2h', count: 2 },
+    { path: 'p/a.github.io~c/offer-sent-email', count: 1 },
+  ]);
+  assert.equal(r.extraTimesAdded, 4);
+  assert.equal(r.expirySet, 6);
+  assert.equal(r.events['expiry-24h'], 3);
+  assert.equal(parsePath('p/a.github.io~c/expiry-168h').event, 'expiry-168h');
 });

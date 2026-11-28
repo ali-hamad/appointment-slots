@@ -177,6 +177,7 @@ async function main() {
     added.forEach((s) => { if (!booked.has(s)) selected.add(s); });
     renderGrid(); refresh();
     $('xError').textContent = t('xAdded', { n: added.length });
+    track('extra-times-added');
   });
   $('xClear').addEventListener('click', () => {
     extras.forEach((s) => { if (!base.includes(s)) selected.delete(s); });
@@ -187,7 +188,11 @@ async function main() {
   });
 
   $('recipient').addEventListener('input', refresh);
-  $('expiry').addEventListener('change', () => { $('customWrap').hidden = $('expiry').value !== 'custom'; refresh(); });
+  $('expiry').addEventListener('change', () => {
+    $('customWrap').hidden = $('expiry').value !== 'custom';
+    if ($('expiry').value) track(`expiry-${$('expiry').value}`); // which option, e.g. expiry-24h or expiry-custom
+    refresh();
+  });
   $('customN').addEventListener('input', refresh);
   $('customUnit').addEventListener('change', refresh);
   $('msg').addEventListener('input', () => { dirty = true; const h = hrefs($('msg').value); $('sendWa').href = h.wa; $('sendMail').href = h.mail; });
