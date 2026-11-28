@@ -33,7 +33,6 @@
     <label for="pEmail" data-i18n="fEmail"></label><input id="pEmail" type="email" dir="ltr">
     <label for="pPin" data-i18n="fPin"></label>
     <input id="pPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" dir="ltr">
-    <label id="pinRemoveRow" style="display:flex;gap:10px;align-items:center;font-weight:400" hidden><input id="pPinRemove" type="checkbox"><span data-i18n="pinRemove"></span></label>
     <p id="pinMsg" class="muted"></p>
     <p class="muted" data-i18n="fPinHint"></p>
 
@@ -54,6 +53,11 @@
     <label for="lTz" data-i18n="fTimeZone"></label><input id="lTz" list="tzlist" dir="ltr"><datalist id="tzlist"></datalist>
     <label for="lCc" data-i18n="fCountry"></label><input id="lCc" inputmode="numeric" dir="ltr">
     <label for="lLang" data-i18n="fDefaultLang"></label><select id="lLang"></select>
+
+    <h2 style="margin-top:20px" data-i18n="secAnalytics"></h2>
+    <label for="aCode" data-i18n="fAnalytics"></label><input id="aCode" dir="ltr" autocomplete="off" placeholder="my-clinic">
+    <p id="aMsg" class="error" role="alert"></p>
+    <p class="muted" data-i18n="fAnalyticsHint"></p>
 
     <h2 style="margin-top:20px" data-i18n="secSchedule"></h2>
     <label for="sSlot" data-i18n="fSlotMin"></label><input id="sSlot" type="number" min="5" step="5">

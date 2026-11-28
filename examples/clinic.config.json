@@ -5,7 +5,12 @@
       "ar": "د. سامبل"
     },
     "whatsapp": "+1 555 010 0000",
-    "email": "clinic@example.com"
+    "email": "clinic@example.com",
+    "pin": {
+      "salt": "u2ReDIoLhRv57NqfCKejmg==",
+      "hash": "VXjHa2uJApx+i8A8je6rCgsSennlETMtz01NKxvLiXY=",
+      "iter": 100000
+    }
   },
   "brand": {
     "title": {

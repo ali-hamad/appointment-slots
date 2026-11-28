@@ -1,13 +1,15 @@
 // Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
 import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch, requirePin } from './common.js';
-import { hasPin } from './pin.js';
+import { hasPin, verifyPin, DEFAULT_PIN } from './pin.js';
+import { initAnalytics, track, analyticsUrl } from './analytics.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays } from './slots.js';
 import { encodeOffer } from './offer.js';
 import { formatDay, formatTime, formatSlotList, fillTemplate } from './messages.js';
 import { whatsappLink, mailtoLink, looksLikeEmail, isValidPhone, normalizePhone } from './links.js';
 
 const $ = (id) => document.getElementById(id);
-const SEL_KEY = 'prov:unticked';
+const SEL_KEY = 'prov:selected'; // kept for this visit only (sessionStorage)
+const DEFAULT_PICK = 2; // how many of today's times start ticked
 const EXTRA_KEY = 'prov:extra';
 const ATTEMPT_KEY = 'prov:attempt';
 
@@ -17,7 +19,13 @@ async function main() {
   if (needsSetup(config)) { location.replace('setup.html'); return; }
   const { lang, t, providerName } = initShell(config);
   await requirePin(config, t);
-  $('pinNudge').hidden = hasPin(config.provider?.pin);
+  initAnalytics(config, { pageview: false });
+  const usage = analyticsUrl(config);
+  if (usage) { $('usageLink').href = usage; $('usageLink').hidden = false; }
+  // Nudge: no PIN at all, or still the shipped default.
+  const pinRec = config.provider?.pin;
+  if (!hasPin(pinRec)) { $('pinNudgeText').textContent = t('pinNudge'); $('pinNudge').hidden = false; }
+  else verifyPin(DEFAULT_PIN, pinRec).then((isDefault) => { if (isDefault) { $('pinNudgeText').textContent = t('pinDefaultNudge'); $('pinNudge').hidden = false; } });
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
   const now = new Date();
@@ -33,10 +41,16 @@ async function main() {
   const merged = () => [...new Set([...base, ...extras, ...booked])].sort();
   let all = merged();
 
-  // Remember what was UNticked, so newly appearing days start ticked (everything offered by default).
-  let unticked = [];
-  try { unticked = JSON.parse(safeGet(SEL_KEY) || '[]'); } catch { /* ignore */ }
-  const selected = new Set(all.filter((s) => !unticked.includes(s) && !booked.has(s)));
+  // Start small: only the next two open times of the first available day are ticked, and the Provider
+  // adds what is needed. A reload in the same visit (e.g. coming back from WhatsApp) keeps the selection.
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(SEL_KEY) || 'null'); } catch { /* ignore */ }
+  const defaultPick = () => {
+    const open = all.filter((s) => !booked.has(s));
+    const day = open[0]?.slice(0, 10);
+    return open.filter((s) => s.startsWith(day)).slice(0, DEFAULT_PICK);
+  };
+  const selected = new Set(Array.isArray(saved) ? all.filter((s) => saved.includes(s) && !booked.has(s)) : defaultPick());
   let lastLink = '';
   let dirty = false; // true once the Provider hand-edits the message
   let channel = null;
@@ -92,7 +106,7 @@ async function main() {
     $('expiryInfo').textContent = exp
       ? t('expiresAt', { when: new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : lang, { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(exp) })
       : '';
-    safeSet(SEL_KEY, JSON.stringify(all.filter((s) => !selected.has(s))));
+    try { sessionStorage.setItem(SEL_KEY, JSON.stringify([...selected])); } catch { /* ignore */ }
     safeSet(EXTRA_KEY, JSON.stringify(extras));
   }
 
@@ -189,6 +203,7 @@ async function main() {
   function afterSend(ch) {
     channel = ch;
     safeSet(ATTEMPT_KEY, ch); // survives a reload when the phone switches apps
+    track(`offer-sent-${ch === 'wa' ? 'whatsapp' : 'email'}`);
     setTimeout(() => { prepareCheck(); $('check').hidden = false; $('check').scrollIntoView({ behavior: 'smooth' }); }, 400);
   }
   $('sendWa').addEventListener('click', (e) => { if (guard(e)) afterSend('wa'); });

@@ -6,7 +6,9 @@ You send a client your open time slots as **one link** over WhatsApp or email. T
 
 - **Offer links** carry exactly the slots you chose. They expire after the last slot passes, or earlier if you set a time limit (2 hours to 7 days, or custom).
 - **Any time, any length.** Working hours can start at any minute (10:10, 11:15) with any slot length (10, 15, 20 minutes), per day. When sending, add extra one-off times or fill a range, e.g. "10:10 to 15:00 every 10 minutes".
-- **Provider PIN.** Setup and the provider page can be locked with a 4–8 digit PIN (a simple lock, not strong security; see [docs/deploy.md](docs/deploy.md) for real protection). Setup is only reachable from the provider page.
+- **Provider PIN.** The provider page and Setup are locked with a PIN. The default is **1234**; change it in Setup (4–8 digits). It is a simple lock, not strong security; see [docs/deploy.md](docs/deploy.md) for real protection. Setup is only reachable from the provider page.
+- **Default week.** Saturday to Thursday, 9:00 AM to 5:30 PM in half-hour slots (Friday off). Change days, hours and slot length in Setup.
+- **Optional usage statistics.** Enter a free [GoatCounter](https://www.goatcounter.com) site code in Setup to see visits, links opened and requests sent. No cookies, no personal data, off by default.
 - **Mobile first.** Clients and the Provider mostly use phones; every page is designed for a phone screen first.
 - **Clients see only what you offer.** A link shows exactly the times you ticked; a damaged link shows "not valid", never your full schedule. The home page does not list your times: it offers **Ask for an available time** (the client sends you a message and you reply with a link) and a **Provider** button for you. Listing all open times on the home page is an option you can switch on in setup.
 - **Request, not auto-booking.** A booking is a request until you reply to confirm it. With the optional Cloudflare admin mode you can mark times as booked so they disappear from every link. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).
@@ -18,7 +20,7 @@ You send a client your open time slots as **one link** over WhatsApp or email. T
 
 Screenshots are from a phone, using the sample clinic in [examples/clinic.config.json](examples/clinic.config.json).
 
-**1. The Provider offers times.** Open `provider.html`, untick the times that are taken, choose how long the link stays valid, and send it by WhatsApp or email. The client sees only the times you left ticked.
+**1. The Provider offers times.** Open `provider.html` (it asks for the PIN). The next two times are ticked to start; tap the ones you want to offer, choose how long the link stays valid, and send it by WhatsApp or email. The client sees only the times you left ticked.
 
 <table>
   <tr>

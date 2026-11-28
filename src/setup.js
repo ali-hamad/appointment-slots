@@ -1,7 +1,8 @@
 // Setup form: edits a copy of config.json in the browser and lets the Provider save it to the repo.
 import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch, requirePin } from './common.js';
 import { DAY_KEYS, generateSlots } from './slots.js';
-import { hashPin, hasPin, isValidPin } from './pin.js';
+import { isValidCode } from './analytics.js';
+import { hashPin, verifyPin, hasPin, isValidPin, DEFAULT_PIN } from './pin.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -78,24 +79,28 @@ async function main() {
   };
   fillPair('pName', config.provider?.name);
 
-  // --- PIN: keep the existing hash unless a new valid PIN is typed or removal is ticked
+  // --- PIN: there is always one. The default is 1234 until the Provider types their own.
   const existingPin = hasPin(config.provider?.pin) ? config.provider.pin : null;
   let newPin = null;
   let pinWork = Promise.resolve();
-  $('pinRemoveRow').hidden = !existingPin;
-  const paintPinMsg = () => {
+  let usingDefault = false;
+  let defaultRec = null;
+  pinWork = (async () => {
+    if (existingPin) usingDefault = await verifyPin(DEFAULT_PIN, existingPin);
+    else { defaultRec = await hashPin(DEFAULT_PIN); usingDefault = true; }
+    paintPinMsg(); update();
+  })();
+  function paintPinMsg() {
     const typed = $('pPin').value;
-    $('pinMsg').textContent = $('pPinRemove').checked ? t('pinRemoved')
-      : typed ? (isValidPin(typed) ? t('pinNew') : t('pinInvalid'))
-        : existingPin ? t('pinSet') : t('pinNone');
-  };
+    $('pinMsg').textContent = typed ? (isValidPin(typed) ? t('pinNew') : t('pinInvalid'))
+      : usingDefault ? t('pinDefaultNow', { pin: DEFAULT_PIN }) : t('pinSet');
+  }
   $('pPin').addEventListener('input', () => {
     const typed = $('pPin').value;
     newPin = null;
     if (isValidPin(typed)) pinWork = hashPin(typed).then((rec) => { if ($('pPin').value === typed) { newPin = rec; update(); } });
     paintPinMsg(); update();
   });
-  $('pPinRemove').addEventListener('change', () => { paintPinMsg(); update(); });
   paintPinMsg();
   $('pWa').value = config.provider?.whatsapp || '';
   $('pEmail').value = config.provider?.email || '';
@@ -105,6 +110,7 @@ async function main() {
   const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   $('lTz').value = fresh && (!config.locale?.timeZone || config.locale.timeZone === 'UTC') ? browserTz : config.locale?.timeZone || browserTz;
   $('lCc').value = config.locale?.defaultCountryCode || '';
+  $('aCode').value = config.analytics?.goatcounter || '';
   $('lLang').value = config.locale?.defaultLanguage || 'en';
   $('sSlot').value = config.schedule?.slotMinutes || 30;
   $('sDays').value = config.schedule?.daysAhead || 7;
@@ -147,7 +153,7 @@ async function main() {
     return {
       provider: {
         name: readPair('pName'), whatsapp: $('pWa').value.trim(), email: $('pEmail').value.trim(),
-        ...(($('pPinRemove').checked ? null : (newPin || existingPin)) ? { pin: newPin || existingPin } : {}),
+        ...((newPin || existingPin || defaultRec) ? { pin: newPin || existingPin || defaultRec } : {}),
       },
       brand: {
         title: readPair('bTitle') || 'Book an appointment', tagline: readPair('bTagline'),
@@ -164,11 +170,14 @@ async function main() {
         daysOff: $('sOff').value.split(/[\s,;]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), week: wk,
       },
       publicPage: $('sPublic').checked,
+      ...(isValidCode($('aCode').value) ? { analytics: { goatcounter: $('aCode').value.trim().toLowerCase() } } : {}),
       messages: config.messages || {},
     };
   }
 
   function update() {
+    const code = $('aCode').value.trim();
+    $('aMsg').textContent = code && !isValidCode(code) ? t('aInvalid') : '';
     const cfg = build();
     $('out').value = JSON.stringify(cfg, null, 2) + '\n';
     try {

@@ -7,6 +7,7 @@ const enc = new TextEncoder();
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
+export const DEFAULT_PIN = '1234'; // shipped default; the provider is nudged to change it
 export const isValidPin = (pin) => /^\d{4,8}$/.test(String(pin));
 export const hasPin = (rec) => Boolean(rec && typeof rec === 'object' && rec.salt && rec.hash);
 

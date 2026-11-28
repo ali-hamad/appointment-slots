@@ -36,7 +36,7 @@ You are done with setup.
 
 ### Send available times to a patient
 1. Open `https://<you>.github.io/<repo>/provider.html` and **bookmark it** or add it to your phone's home screen (browser menu → *Add to Home Screen*).
-2. Untick the times that are already taken. Tap **Select none** and then tap only the times you want, if that is easier.
+2. The next two times are ticked to start. Tap the times you want to offer (tap again to remove one). **Select all** and **Select none** are there if you need them.
 3. Need a time that is not in your usual hours? Open **Add extra times**, pick a day, a start time, and optionally an end time and a length (for example 10:10 to 15:00 every 10 minutes), and tap **Add times**.
 4. Choose **Link valid for**: until the last time passes, or a limit such as 24 hours.
 5. Optional: type the patient's WhatsApp number or email so the message opens straight to them. Leave it empty to choose the contact inside WhatsApp.
@@ -57,11 +57,24 @@ Open your provider page (`provider.html`), tap **Setup**, change what you need, 
 You can also edit `config.json` directly on GitHub if you only need a small change, such as adding days off: `"daysOff": ["2026-12-25"]`.
 
 ## Provider PIN
-In setup, choose a **PIN of 4 to 8 digits**. After that, the provider page and the setup page ask for it (a device stays unlocked for a week). Patients see only the home page and the links you send them; the home page has no Setup button.
+The provider page and the setup page ask for a PIN. **The default PIN is 1234**: the provider page shows a reminder until you choose your own. In setup, type a new **PIN of 4 to 8 digits** to replace it. A device stays unlocked for a week. Patients see only the home page and the links you send them; the home page has no Setup button.
 
 The PIN is a simple lock to keep curious visitors out, not strong security: only a scrambled version of it is stored in `config.json`, but someone with technical skill could still get around it. For strong protection, use the Cloudflare admin mode in [deploy.md](deploy.md).
 
-**Forgot your PIN?** Open `config.json` on GitHub (pencil icon), delete the whole `"pin": { ... }` block under `"provider"`, and commit. The page then has no PIN, and you can set a new one in setup.
+**Forgot your PIN?** Open `config.json` on GitHub (pencil icon), delete the whole `"pin": { ... }` block under `"provider"`, and commit. The pages are then unlocked; open Setup, type a new PIN (or leave it empty to go back to 1234), and save the config again.
+
+## Default working week
+A new page starts with **Saturday to Thursday, 9:00 AM to 5:30 PM** in half-hour slots (Friday off). In setup you can untick days, change hours, add a break, or give a day its own slot length (for example 10 or 15 minutes).
+
+## Usage statistics (optional)
+Want to know how many people open your links? In setup, enter a **GoatCounter site code**:
+1. Create a free account at goatcounter.com and pick a site code (the part before `.goatcounter.com`).
+2. Paste the code into setup under **Usage statistics**, copy the config, and save it to GitHub as usual.
+3. Open your numbers from the **Usage statistics** link on the provider page.
+
+You will see visits to your home page and how many times these happened: *offer opened*, *offer expired or invalid*, *request started on WhatsApp or email*, *request confirmed sent*, and *offers you sent*. No cookies are used and no personal data is collected: never names, phone numbers, notes or the chosen times. Your own visits to the provider page are not counted. If you leave the code empty, nothing is tracked. Depending on where you work, you may want to mention statistics in your privacy notice.
+
+Note that "request confirmed sent" means the client tapped "Yes, it was sent": the app cannot see inside WhatsApp or email.
 
 ## Two languages
 Visitors can switch between English and Arabic with the button at the top of the page, and they see your name, title and tagline in the language they chose. The message that opens in WhatsApp or email is written in the language the page is showing. When you send times to a patient from `provider.html`, switch the page to the patient's language first if you want the message in that language.

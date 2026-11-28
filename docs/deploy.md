@@ -58,3 +58,7 @@ A visitor sees their own language, or the other one if theirs is missing. Link p
 ## About the Provider PIN
 
 On static hosting (options A and C) the PIN is checked in the browser, so it only keeps casual visitors out of the provider page and setup. Only a salted hash is stored, never the PIN itself, but a determined person can still bypass it. The Cloudflare admin mode (option B) protects saving settings and marking booked times with a real server-side password (`ADMIN_PASSWORD`).
+
+## Usage statistics
+
+Optional and off by default. With a GoatCounter site code in `config.json` (`"analytics": { "goatcounter": "your-code" }`, or set it in Setup), the pages load GoatCounter's script and count page views on the client pages plus these events: `offer-opened`, `offer-expired`, `offer-invalid`, `ask-whatsapp`, `ask-email`, `ask-confirmed`, `booking-whatsapp`, `booking-email`, `booking-confirmed`, `offer-sent-whatsapp`, `offer-sent-email`. Only event names are sent, never personal data or chosen times. Previews and `localhost` are never counted.

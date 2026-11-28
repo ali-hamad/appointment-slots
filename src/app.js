@@ -7,6 +7,7 @@ import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet,
 import { generateSlots, groupByDate } from './slots.js';
 import { decodeOffer } from './offer.js';
 import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
+import { initAnalytics, track } from './analytics.js';
 import { normalizePhone, isValidPhone, whatsappLink, mailtoLink } from './links.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,6 +19,7 @@ async function main() {
   if (!(await ensureFresh())) return;
   const config = await loadConfig();
   const { lang, t, providerName } = initShell(config);
+  initAnalytics(config);
   if (needsSetup(config)) {
     // Fresh copy: the home page still shows every option, with a notice and Setup highlighted.
     $('homeNotice').textContent = `${t('setupNeededTitle')}. ${t('setupNeededBody')}`;
@@ -61,8 +63,9 @@ async function main() {
   const hash = new URLSearchParams(location.hash.slice(1));
   const hasLink = hash.has('o');
   const offer = hasLink ? decodeOffer(hash.get('o'), now, tz) : null;
-  if (hasLink && !offer) return showMessage(t('invalidTitle'), t('invalidBody')); // never fall back to the full schedule
-  if (offer?.expired) return showMessage(t('expiredTitle'), t('expiredBody'));
+  if (hasLink && !offer) { track('offer-invalid'); return showMessage(t('invalidTitle'), t('invalidBody')); } // never fall back to the full schedule
+  if (offer?.expired) { track('offer-expired'); return showMessage(t('expiredTitle'), t('expiredBody')); }
+  if (offer) track('offer-opened');
 
   let slots = [];
   if (offer) {
@@ -181,6 +184,7 @@ async function main() {
       refreshLinks();
       state.channel = channel;
       state.attempted = true;
+      track(`${state.mode === 'ask' ? 'ask' : 'booking'}-${channel === 'wa' ? 'whatsapp' : 'email'}`);
       saveDraft();
       setTimeout(() => { prepareCheck(); show('check'); }, 400);
     };
@@ -201,6 +205,7 @@ async function main() {
   }
 
   $('yesBtn').addEventListener('click', () => {
+    track(state.mode === 'ask' ? 'ask-confirmed' : 'booking-confirmed');
     safeDel(DRAFT_KEY);
     state.attempted = false;
     $('doneBody').textContent = state.mode === 'ask'
