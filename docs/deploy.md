@@ -4,7 +4,7 @@ Pick one. All three use the same files.
 
 | | Setup | Edit settings in the web page | Booked times hidden automatically |
 |---|---|---|---|
-| **A. GitHub Pages** | Free, about 5 minutes | No (save `config.json` to the repo) | No (untick when sending) |
+| **A. GitHub Pages** | Free, about 5 minutes | No (save `config.json` to the repo) | No (you pick the times when sending) |
 | **B. Cloudflare Pages + admin mode** | Free, about 15 minutes | **Yes** | **Yes** |
 | **C. Any static host** (Netlify Drop, etc.) | Free, drag and drop | No | No |
 

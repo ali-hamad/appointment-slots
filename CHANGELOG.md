@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/): a **major** version means a change to `config.json` that needs action when you update, **minor** adds features, **patch** fixes bugs.
+
+Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
+
+## [1.0.0] - 2026-11-28
+
+First stable release.
+
+### Added
+- **Offer links:** send open times as one link over WhatsApp or email. The link carries exactly the chosen times, expires after the last time or sooner (2 hours to 7 days, or custom), and a damaged link never shows the full schedule.
+- **Ask for a time:** the home page lets a client ask for available times; the doctor replies with an offer link.
+- **Booking request flow:** a client picks a time, enters a name and phone, and sends a prefilled WhatsApp or email message. A "Did it send?" step offers edit and resend, switch channel, and copy; unsent details survive a reload.
+- **Flexible times:** any start minute and any slot length, per day; extra one-off times or a filled range (for example 10:10 to 15:00 every 10 minutes) when sending an offer. Compact links and readable messages for regular runs.
+- **Provider tools:** the provider page starts with the next two times ticked; a PIN (default 1234) locks the provider page and Setup; Setup is reached only from the provider page.
+- **Setup and branding:** first-run setup with logo upload, accent colour, time zone, weekly hours, days off, live preview, and name, title and tagline in English and Arabic. Link-preview tags are generated at build time.
+- **English and Arabic** (right-to-left) throughout.
+- **Optional Cloudflare admin mode:** save settings from the web page and mark booked times, with a password (`functions/api`, see `docs/deploy.md`).
+- **Anonymous usage counts for the maintainer**, on by default with a visible notice and an opt-out (`"telemetry": false`), plus `scripts/adoption-report.mjs`.
+- Default week Saturday to Thursday, 9:00 AM to 5:30 PM in half-hour slots. A blank template with a note to run setup.
+
+### Known limitations
+- Cloudflare admin mode was only tested against a local stand-in, not on real Cloudflare.
+- The adoption report has not been run against GoatCounter's real API, and GoatCounter may count a repeated event in one session once.
+- Confirmed on a real phone: WhatsApp. Not yet confirmed: email (`mailto:`), the Share button, and Arabic message text on a phone.
+- Link expiry and the PIN are checked in the browser: they are soft locks, not security boundaries.
+- Without Cloudflare admin mode the app cannot know which times are already taken; the doctor chooses the times when sending.
+- Not yet built: a one-tap "Confirm / Sorry, taken" reply helper and per-client time zones.

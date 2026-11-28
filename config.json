@@ -1,11 +1,9 @@
 {
+  "_note": "BLANK TEMPLATE. Open setup.html on your site (or tap Start setup on the home page), fill in your details, then replace this file with the config.json it gives you. See docs/user-guide.md.",
   "provider": {
-    "name": {
-      "en": "Dr. Sample",
-      "ar": "د. سامبل"
-    },
-    "whatsapp": "+1 555 010 0000",
-    "email": "clinic@example.com",
+    "name": "",
+    "whatsapp": "",
+    "email": "",
     "pin": {
       "salt": "u2ReDIoLhRv57NqfCKejmg==",
       "hash": "VXjHa2uJApx+i8A8je6rCgsSennlETMtz01NKxvLiXY=",
@@ -13,19 +11,10 @@
     }
   },
   "brand": {
-    "title": {
-      "en": "Sample Clinic",
-      "ar": "عيادة سامبل"
-    },
-    "tagline": {
-      "en": "Book your appointment in a minute",
-      "ar": "احجز موعدك في دقيقة"
-    },
-    "description": {
-      "en": "Pick a time that suits you and send your request on WhatsApp.",
-      "ar": "اختر الوقت المناسب وأرسل طلبك عبر واتساب."
-    },
-    "logo": "assets/logo.svg",
+    "title": "",
+    "tagline": "",
+    "description": "",
+    "logo": "",
     "accent": "#0f766e"
   },
   "locale": {
@@ -35,7 +24,7 @@
       "ar"
     ],
     "timeZone": "UTC",
-    "defaultCountryCode": "1"
+    "defaultCountryCode": ""
   },
   "schedule": {
     "slotMinutes": 30,
@@ -82,5 +71,6 @@
       ]
     }
   },
+  "publicPage": false,
   "messages": {}
 }

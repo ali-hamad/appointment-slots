@@ -107,7 +107,7 @@ export const en = {
     saveFail: 'Could not save: {err}',
     markBooked: 'Mark booked times',
     doneBooking: 'Done',
-    bookHint: 'Tap a time to mark it booked, or tap it again to free it. Booked times disappear from every link and from the public page.',
+    bookHint: 'Tap a time to mark it booked, or tap it again to free it. Booked times disappear from every link and from the open-times list.',
     selectAll: 'Select all',
     selectNone: 'Select none',
     selectedCount: '{n} times selected',

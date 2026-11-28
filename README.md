@@ -4,11 +4,15 @@ A free, forkable booking page for anyone who sells their time: clinics, tutors, 
 
 You send a client your open time slots as **one link** over WhatsApp or email. They pick a slot, enter their name and phone, and send the booking request back to you on WhatsApp or email. No server, no accounts, no cost: it runs on GitHub Pages.
 
+> **Two things to know before you use this template**
+> 1. **It starts blank.** A new copy opens on a *"not set up yet"* screen with a **Start setup** button. Fill in your details there and save the generated `config.json` (step-by-step: [docs/user-guide.md](docs/user-guide.md)). The default provider PIN is **1234**: change it in Setup.
+> 2. **Anonymous usage counts are on by default.** Copies report anonymous event counts (never names, phone numbers or times) to the project maintainer. Clients and the setup page show a notice, and you can switch it off with `"telemetry": false` in `config.json`. Details: [docs/telemetry.md](docs/telemetry.md).
+
 - **Offer links** carry exactly the slots you chose. They expire after the last slot passes, or earlier if you set a time limit (2 hours to 7 days, or custom).
 - **Any time, any length.** Working hours can start at any minute (10:10, 11:15) with any slot length (10, 15, 20 minutes), per day. When sending, add extra one-off times or fill a range, e.g. "10:10 to 15:00 every 10 minutes".
 - **Provider PIN.** The provider page and Setup are locked with a PIN. The default is **1234**; change it in Setup (4–8 digits). It is a simple lock, not strong security; see [docs/deploy.md](docs/deploy.md) for real protection. Setup is only reachable from the provider page.
 - **Default week.** Saturday to Thursday, 9:00 AM to 5:30 PM in half-hour slots (Friday off). Change days, hours and slot length in Setup.
-- **Anonymous usage counts for the project maintainer** (off in this repo until a maintainer turns it on; any site can opt out). See [docs/telemetry.md](docs/telemetry.md).
+- **Anonymous usage counts for the project maintainer**, on by default and disclosed on the pages; any site can opt out. See [docs/telemetry.md](docs/telemetry.md).
 - **Mobile first.** Clients and the Provider mostly use phones; every page is designed for a phone screen first.
 - **Clients see only what you offer.** A link shows exactly the times you ticked; a damaged link shows "not valid", never your full schedule. The home page does not list your times: it offers **Ask for an available time** (the client sends you a message and you reply with a link) and a **Provider** button for you. Listing all open times on the home page is an option you can switch on in setup.
 - **Request, not auto-booking.** A booking is a request until you reply to confirm it. With the optional Cloudflare admin mode you can mark times as booked so they disappear from every link. See [ADR 0001](docs/adr/0001-static-site-request-only-booking.md).
@@ -24,7 +28,7 @@ Screenshots are from a phone, using the sample clinic in [examples/clinic.config
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/1-provider-pick-times.jpg" width="240" alt="Provider: untick the times that are taken"><br><sub>Pick the times to offer</sub></td>
+    <td align="center"><img src="docs/images/1-provider-pick-times.jpg" width="240" alt="Provider: pick the times to offer"><br><sub>Pick the times to offer</sub></td>
     <td align="center"><img src="docs/images/2-provider-send.jpg" width="240" alt="Provider: set expiry and send by WhatsApp or email"><br><sub>Set the expiry and send</sub></td>
   </tr>
 </table>
@@ -46,26 +50,27 @@ Step-by-step instructions for the person running the page (no coding needed) are
 
 1. Click **Use this template** to copy this repo to your GitHub account.
 2. In your copy: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Open your new site. Until it is set up, it shows **Start setup**. Fill in your name, contact, logo (choose an image, no files to upload), colour, hours and time zone, tap **Preview my page** to see it, then save the generated `config.json` into the repo (a button opens it for editing on GitHub). Wait a minute for the site to redeploy. You can return to `/setup.html` any time to change things.
+3. Open your new site. It shows a notice that it is not set up yet and a **Start setup** button. Fill in your name, contact, logo (choose an image, no files to upload), colour, hours and time zone, tap **Preview my page** to see it, then save the generated `config.json` into the repo (a button opens it for editing on GitHub). Wait a minute for the site to redeploy. Later, open the provider page and tap **Setup** to change things (the default PIN is 1234).
 
 A filled-in example is in [examples/clinic.config.json](examples/clinic.config.json).
 
 Then:
 
-- Bookmark `https://<you>.github.io/<repo>/provider.html`. Untick slots you don't want to offer, choose how long the link stays valid, and tap **WhatsApp**, **Email** or **Share**.
+- Bookmark `https://<you>.github.io/<repo>/provider.html`. The next two times are ticked to start: tap the times you want to offer, choose how long the link stays valid, and tap **WhatsApp**, **Email** or **Share**.
 - Put `https://<you>.github.io/<repo>/` on your profile or business card. Visitors can ask you for a time; you reply with a link.
 
 The logo you choose on the setup page is resized in your browser and stored inside `config.json`; the build turns it into a real image file for the browser tab icon and the WhatsApp link preview. (If you point `brand.logo` at an SVG file instead, WhatsApp ignores it for previews; use a PNG or JPG.)
 
 ## How slots work
 
-`config.json` holds a weekly template (working hours, with a gap between two ranges acting as a break; a range may carry its own slot length, e.g. `["09:10", "13:00", 10]`), the default slot length, days ahead, and minimum notice. All times are in the Provider's time zone. The app does not know which slots are already taken: untick them when you send an Offer, and confirm each request by replying.
+`config.json` holds a weekly template (working hours, with a gap between two ranges acting as a break; a range may carry its own slot length, e.g. `["09:10", "13:00", 10]`), the default slot length, days ahead, and minimum notice. All times are in the Provider's time zone. The app does not know which slots are already taken: you choose the times when you send an Offer, and confirm each request by replying.
 
 ## Development
 
 ```bash
 npm test            # unit tests (Node 20+)
 npm run serve       # http://localhost:8000 (ES modules need http, not file://)
+npm run dev         # same, plus the optional Cloudflare API on http://localhost:8001 (ADMIN_PASSWORD=test)
 npm run build       # copies the site to dist/ and injects link-preview tags
 ```
 
@@ -78,11 +83,16 @@ A one-tap "Confirm / Sorry, taken" reply helper for the Provider, an optional sh
 ## Limits worth knowing
 
 - Link expiry is checked in the client's browser, so it stops honest clients from using stale links but is not a security boundary.
-- The `/provider.html` and `/setup.html` pages have no login. They only build messages and a config file; they cannot change your site.
+- The provider page and Setup are locked with a PIN, which is a simple lock and not strong security (see [docs/deploy.md](docs/deploy.md) for real protection). These pages only build messages and a config file; they cannot change your site.
+- Cloudflare admin mode and the adoption report are described in the docs but were only tested locally in 1.0.
 
 ## Anonymous usage counts
 
-So the maintainer can tell whether the app is used at all, sites can report anonymous counts (visits, links opened, requests sent; never names, phone numbers or times). It is off by default, disclosed on the pages when active, and any site can opt out with `"telemetry": false` in `config.json`. See [docs/telemetry.md](docs/telemetry.md).
+So the maintainer can tell whether the app is used at all, copies of this repository report anonymous counts (visits, links opened, requests sent, a few provider features; never names, phone numbers or times) together with the site's address. **It is on by default**, shown to clients and in Setup, and any site can opt out with `"telemetry": false` in `config.json`. See [docs/telemetry.md](docs/telemetry.md).
+
+## Versions
+
+Current version: **1.0.0**. See [CHANGELOG.md](CHANGELOG.md) and the [Releases](https://github.com/ali-hamad/appointment-slots/releases) page. A copy made with *Use this template* is independent of this repository, so check the changelog for changes that need an update to your `config.json` (these bump the major version).
 
 ## Contributing
 

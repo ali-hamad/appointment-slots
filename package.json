@@ -9,5 +9,6 @@
     "build": "node scripts/build.mjs",
     "serve": "python3 -m http.server 8000",
     "dev": "node scripts/dev-server.mjs"
-  }
+  },
+  "private": true
 }
