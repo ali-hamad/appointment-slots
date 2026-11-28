@@ -40,14 +40,23 @@ It is **off** until a GoatCounter site code is set, so nothing is reported by de
 2. Put that code in `TELEMETRY_SITE` in `src/telemetry.js` and deploy. Sites that copy the repo after this will report to your site unless they opt out.
 3. Create an API token in GoatCounter (**Settings → API**) with permission to read statistics.
 
+## The three numbers per provider
+The report groups usage per site (one site = one provider) into the three things the maintainer wants to know:
+
+1. **The doctor uses the tool and sends offers:** `tool opens` (provider page unlocked) and `offers sent` (Send tapped on an offer).
+2. **Clients ask for a time:** `asks sent` (Send tapped) and `conf` ("Yes, it was sent" tapped).
+3. **Clients pick a slot and send it:** `picks sent` and `conf`, the same way.
+
+To see doctor names instead of site addresses, keep a **local** file such as `providers.private.json` (files named `*.private.json` are git-ignored): `{ "alice.github.io~clinic": "Dr. Alice" }`, and run the report with `--names providers.private.json`. The names never leave your machine and are never sent by the app.
+
 ## Reading the numbers
 ```bash
-GOATCOUNTER_SITE=<your-code> GOATCOUNTER_TOKEN=<token> node scripts/adoption-report.mjs --days 30
+GOATCOUNTER_SITE=<your-code> GOATCOUNTER_TOKEN=<token> node scripts/adoption-report.mjs --days 30 [--names providers.private.json]
 ```
 
-It prints GitHub's fork count and how many forks have Pages on, how many sites actually report usage (this includes template copies), and one row per site: visitors, links opened, requests confirmed, provider sessions and offers sent. Add `--json` for machine-readable output. In GoatCounter itself, the same data appears as paths like `p/<site-id>/offer-opened`.
+It prints GitHub's fork count and how many forks have Pages on, how many sites actually report usage (this includes template copies), and one row per provider with the three groups above. Add `--json` for machine-readable output. In GoatCounter itself, the same data appears as paths like `p/<site-id>/offer-opened`.
 
 Notes on the numbers:
-- Counts are GoatCounter's own visitor-based counts, so they are approximate and not comparable to raw page loads.
+- Counts are GoatCounter's own counts. GoatCounter may count a repeat of the same event by the same visitor within one session only once, so a doctor who sends five offers in one sitting might show fewer than five. Check this once on real data before relying on the numbers as exact "times used": send two offers in a row from the provider page and see whether the count goes up by one or two.
 - A site that never opens a page after the telemetry code was added will not appear.
 - A copy made before telemetry was turned on never reports unless its owner pulls the update: template copies are independent of this repo.

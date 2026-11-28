@@ -45,7 +45,8 @@ test('summarize groups events per site', () => {
   assert.equal(rows.length, 2);
   assert.deepEqual(rows[0], {
     id: 'alice.github.io~clinic', visitors: 40, linksOpened: 25, requestsConfirmed: 12,
-    providerSessions: 12, offersSent: 22, setUp: true, events: rows[0].events,
+    providerSessions: 12, offersSent: 22, asksSent: 0, asksConfirmed: 3, picksSent: 0, picksConfirmed: 9,
+    setUp: true, events: rows[0].events,
   });
   assert.equal(rows[1].id, 'bob.github.io~tutor');
   assert.equal(rows[1].setUp, false); // visited but the provider never opened setup or the provider page
@@ -58,4 +59,23 @@ test('forks are matched to the sites that report usage', () => {
   const rows = summarize([{ path: 'p/alice.github.io~clinic/visit', count: 1 }]);
   const forks = matchForks([{ full_name: 'alice/clinic' }, { full_name: 'carol/clinic' }], rows);
   assert.deepEqual(forks.map((f) => f.reporting), [true, false]);
+});
+
+test('asks and slot picks are reported separately, taps and confirmations apart', () => {
+  const [r] = summarize([
+    { path: 'p/a.github.io~c/ask-whatsapp', count: 4 },
+    { path: 'p/a.github.io~c/ask-email', count: 1 },
+    { path: 'p/a.github.io~c/ask-confirmed', count: 3 },
+    { path: 'p/a.github.io~c/booking-whatsapp', count: 7 },
+    { path: 'p/a.github.io~c/booking-email', count: 2 },
+    { path: 'p/a.github.io~c/booking-confirmed', count: 6 },
+    { path: 'p/a.github.io~c/provider-opened', count: 5 },
+    { path: 'p/a.github.io~c/offer-sent-whatsapp', count: 8 },
+  ]);
+  assert.equal(r.asksSent, 5);
+  assert.equal(r.asksConfirmed, 3);
+  assert.equal(r.picksSent, 9);
+  assert.equal(r.picksConfirmed, 6);
+  assert.equal(r.providerSessions, 5);
+  assert.equal(r.offersSent, 8);
 });

@@ -1,10 +1,13 @@
 // Adoption report for the project maintainer.
-//   GOATCOUNTER_SITE=<code> GOATCOUNTER_TOKEN=<api token> node scripts/adoption-report.mjs [--days 30] [--json]
+//   GOATCOUNTER_SITE=<code> GOATCOUNTER_TOKEN=<api token> node scripts/adoption-report.mjs [--days 30] [--json] [--names providers.private.json]
+// --names: an optional LOCAL file mapping site ids to doctor names, e.g. { "alice.github.io~clinic": "Dr. Alice" }.
+//          It is never sent anywhere (name it *.private.json: those files are git-ignored).
 // Optional: GITHUB_REPO=owner/name (default ali-hamad/appointment-slots), GITHUB_TOKEN for a higher rate limit.
 //
 // It answers: how many forks exist, how many sites actually report usage (this also covers sites made with
 // "Use this template", which GitHub does not count), and for each site how often it is used and how many
 // anonymous visitors open its links. See docs/telemetry.md.
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /** "p/<siteId>/<event>" -> { id, event }, or null for any other path. */
@@ -28,11 +31,19 @@ export function summarize(hits) {
     const sum = (...names) => names.reduce((n, k) => n + (e[k] || 0), 0);
     return {
       id: s.id,
+      // 1. the doctor uses the provider tool and sends offers
+      providerSessions: e['provider-opened'] || 0,
+      offersSent: sum('offer-sent-whatsapp', 'offer-sent-email'),
+      // 2. clients ask for a time ("sent" = Send tapped; "confirmed" = they tapped "Yes, it was sent")
+      asksSent: sum('ask-whatsapp', 'ask-email'),
+      asksConfirmed: e['ask-confirmed'] || 0,
+      // 3. clients pick a slot and send it
+      picksSent: sum('booking-whatsapp', 'booking-email'),
+      picksConfirmed: e['booking-confirmed'] || 0,
+      // context
       visitors: e.visit || 0, // anonymous visitors to the client pages
       linksOpened: e['offer-opened'] || 0, // clients who opened an offer link
       requestsConfirmed: sum('ask-confirmed', 'booking-confirmed'),
-      providerSessions: e['provider-opened'] || 0, // how often the provider used the tool
-      offersSent: sum('offer-sent-whatsapp', 'offer-sent-email'),
       setUp: Boolean(e['setup-opened'] || e['provider-opened']),
       events: e,
     };
@@ -96,6 +107,10 @@ async function main() {
   const gh = await fetchForks(repo, process.env.GITHUB_TOKEN);
   let rows = [];
   if (site && token) rows = summarize(await fetchHits(site, token, days));
+  let names = {};
+  const namesFile = args[args.indexOf('--names') + 1];
+  if (args.includes('--names') && namesFile) names = JSON.parse(readFileSync(namesFile, 'utf8'));
+  const label = (id) => (names[id] ? `${names[id]} (${id})` : id);
   const forks = matchForks(gh.forks, rows);
   const report = {
     periodDays: days,
@@ -104,7 +119,7 @@ async function main() {
     forksReporting: forks.filter((f) => f.reporting).length,
     sitesReporting: rows.length,
     sitesSetUp: rows.filter((r) => r.setUp).length,
-    sites: rows,
+    sites: rows.map((r) => ({ ...r, name: names[r.id] || null })),
   };
   if (asJson) return console.log(JSON.stringify(report, null, 2));
 
@@ -116,10 +131,11 @@ async function main() {
   }
   console.log(`Sites reporting usage (forks + template copies): ${report.sitesReporting}, of which set up: ${report.sitesSetUp}\n`);
   const pad = (v, n) => String(v).padEnd(n);
-  console.log(`${pad('site', 44)}${pad('visitors', 10)}${pad('links', 8)}${pad('requests', 10)}${pad('provider', 10)}offers sent`);
-  for (const r of rows) console.log(`${pad(r.id, 44)}${pad(r.visitors, 10)}${pad(r.linksOpened, 8)}${pad(r.requestsConfirmed, 10)}${pad(r.providerSessions, 10)}${r.offersSent}`);
-  console.log('\nvisitors = anonymous visitors to client pages; links = offer links opened; requests = confirmed "sent";');
-  console.log('provider = provider-page opens; offers sent = Send tapped on the provider page. Counts come from GoatCounter.');
+  console.log(`${pad('provider', 40)}${pad('tool opens', 12)}${pad('offers sent', 13)}${pad('asks sent/conf', 16)}picks sent/conf`);
+  for (const r of rows) console.log(`${pad(label(r.id), 40)}${pad(r.providerSessions, 12)}${pad(r.offersSent, 13)}${pad(`${r.asksSent}/${r.asksConfirmed}`, 16)}${r.picksSent}/${r.picksConfirmed}`);
+  console.log('\ntool opens = provider page unlocked; offers sent = Send tapped on an offer;');
+  console.log('asks = clients asking for a time; picks = clients choosing a slot and sending it.');
+  console.log('"sent" = Send tapped; "conf" = client tapped "Yes, it was sent". Counts come from GoatCounter (see docs/telemetry.md).');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
