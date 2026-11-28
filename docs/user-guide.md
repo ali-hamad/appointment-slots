@@ -57,7 +57,7 @@ Open your provider page (`provider.html`), tap **Setup**, change what you need, 
 You can also edit `config.json` directly on GitHub if you only need a small change, such as adding days off: `"daysOff": ["2026-12-25"]`.
 
 ## Provider PIN
-The provider page and the setup page ask for a PIN. **The default PIN is 1234**: the provider page shows a reminder until you choose your own. In setup, type a new **PIN of 4 to 8 digits** to replace it. A device stays unlocked for a week. Patients see only the home page and the links you send them; the home page has no Setup button.
+The provider page and the setup page ask for a PIN. **The default PIN is 1234**: choose your own as part of setup. In setup, type a new **PIN of 4 to 8 digits** to replace it. A device stays unlocked for a week. Patients see only the home page and the links you send them; the home page has no Setup button.
 
 The PIN is a simple lock to keep curious visitors out, not strong security: only a scrambled version of it is stored in `config.json`, but someone with technical skill could still get around it. For strong protection, use the Cloudflare admin mode in [deploy.md](deploy.md).
 

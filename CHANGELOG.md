@@ -4,6 +4,11 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 Copies made with *Use this template* are independent of this repository: read this file to see what you might want to copy over.
 
+## [Unreleased]
+
+### Changed
+- Removed the "you are using the default PIN" banner from the provider page: it duplicated the template banner and the notice already shown in Setup.
+
 ## [1.0.0] - 2026-11-28
 
 First stable release.

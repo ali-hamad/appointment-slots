@@ -1,6 +1,5 @@
 // Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
 import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch, requirePin, showTemplateBanner } from './common.js';
-import { hasPin, verifyPin, DEFAULT_PIN } from './pin.js';
 import { initTelemetry, track } from './telemetry.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays } from './slots.js';
 import { encodeOffer } from './offer.js';
@@ -22,10 +21,6 @@ async function main() {
   showTemplateBanner(config, t);
   initTelemetry(config);
   track('provider-opened');
-  // Nudge: no PIN at all, or still the shipped default.
-  const pinRec = config.provider?.pin;
-  if (!hasPin(pinRec)) { $('pinNudgeText').textContent = t('pinNudge'); $('pinNudge').hidden = false; }
-  else verifyPin(DEFAULT_PIN, pinRec).then((isDefault) => { if (isDefault) { $('pinNudgeText').textContent = t('pinDefaultNudge'); $('pinNudge').hidden = false; } });
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
   const now = new Date();
