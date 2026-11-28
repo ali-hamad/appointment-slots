@@ -19,7 +19,7 @@ Replace `<you>` and `<repo>` below with your GitHub username and repository name
 5. Your site address is `https://<you>.github.io/<repo>/`. Open it. It shows a sample clinic ("Dr. Sample") with a banner saying it is a template; tap **Start setup** to replace the sample data with your own.
 
 ### 3. Fill in your details
-1. On your site, tap **Start setup** (or open `https://<you>.github.io/<repo>/setup.html`). The **Start setup** button only appears on a brand-new site; once your details are saved, setup is reached from your provider page.
+1. On your site, tap **Start setup** (or open `https://<you>.github.io/<repo>/setup.html`). It asks for the PIN: on a new copy the default PIN is **1234**. The **Start setup** button only appears on a brand-new site; once your details are saved, setup is reached from your provider page.
 2. Fill in: your name or clinic name, page title and tagline (each in **English and Arabic**; one language is enough if you use only one), your **WhatsApp number with country code**, email (optional), logo (choose an image from your phone), colour, time zone, and your weekly hours. Slot length can be any number of minutes, and each day can have its own.
 3. Tap **Preview my page** to see exactly what clients will see. Fix anything you do not like.
 4. Tap **Copy config.json**.
@@ -57,7 +57,7 @@ Open your provider page (`provider.html`), tap **Setup**, change what you need, 
 You can also edit `config.json` directly on GitHub if you only need a small change, such as adding days off: `"daysOff": ["2026-12-25"]`.
 
 ## Provider PIN
-The provider page and the setup page ask for a PIN. **The default PIN is 1234**: choose your own as part of setup. In setup, type a new **PIN of 4 to 8 digits** to replace it. A device stays unlocked for a week. Patients see only the home page and the links you send them; the home page has no Setup button.
+The provider page and the setup page **always ask for a PIN, even the first time**. **The default PIN is 1234** (type 1, 2, 3, 4). Until you change it, the provider page shows a reminder banner. In setup, type a new **PIN of 4 to 8 digits** to replace it. A device stays unlocked for a week. Patients see only the home page and the links you send them; the home page has no Setup button.
 
 The PIN is a simple lock to keep curious visitors out, not strong security: only a scrambled version of it is stored in `config.json`, but someone with technical skill could still get around it. For strong protection, use the Cloudflare admin mode in [deploy.md](deploy.md).
 

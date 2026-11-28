@@ -7,7 +7,9 @@ Copies made with *Use this template* are independent of this repository: read th
 ## [Unreleased]
 
 ### Changed
-- Removed the "you are using the default PIN" banner from the provider page: it duplicated the template banner and the notice already shown in Setup.
+- **Setup always asks for the PIN**, including the default 1234 and including on a brand-new copy of the template (it was open on a new copy).
+- The provider page shows **one** notice instead of two: the template notice and the default-PIN reminder are merged, and the reminder stays until the PIN is changed in Setup.
+- Documentation now states the default PIN (1234) wherever Setup or the provider page is mentioned.
 
 ## [1.0.0] - 2026-11-28
 

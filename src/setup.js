@@ -39,7 +39,7 @@ async function main() {
   const { t } = initShell(config);
   const template = isTemplate(config); // sample data: start from blank personal fields
   const fresh = needsSetup(config) || template;
-  if (!fresh) await requirePin(config, t); // changing settings needs the PIN too
+  await requirePin(config, t); // Setup always asks for the PIN, even the default 1234 and even on a new copy
   initTelemetry(config);
   showTelemetryNote($('telemetryNote'), t('telemetrySetupNote'), t('learnMore'));
   track(fresh ? 'setup-started' : 'setup-opened');

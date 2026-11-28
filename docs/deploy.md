@@ -57,4 +57,6 @@ A visitor sees their own language, or the other one if theirs is missing. Link p
 
 ## About the Provider PIN
 
+A new copy of the template uses the default PIN **1234** for both the provider page and Setup (Setup always asks for it). Change it in Setup right after your first visit.
+
 On static hosting (options A and C) the PIN is checked in the browser, so it only keeps casual visitors out of the provider page and setup. Only a salted hash is stored, never the PIN itself, but a determined person can still bypass it. The Cloudflare admin mode (option B) protects saving settings and marking booked times with a real server-side password (`ADMIN_PASSWORD`).
