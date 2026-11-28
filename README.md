@@ -5,7 +5,7 @@ A free, forkable booking page for anyone who sells their time: clinics, tutors, 
 You send a client your open time slots as **one link** over WhatsApp or email. They pick a slot, enter their name and phone, and send the booking request back to you on WhatsApp or email. No server, no accounts, no cost: it runs on GitHub Pages.
 
 > **Two things to know before you use this template**
-> 1. **It starts blank.** A new copy opens on a *"not set up yet"* screen with a **Start setup** button. Fill in your details there and save the generated `config.json` (step-by-step: [docs/user-guide.md](docs/user-guide.md)). The default provider PIN is **1234**: change it in Setup.
+> 1. **It is a template with sample data** ("Dr. Sample / Sample Clinic", a fictional phone number). Every page shows a *"this is a template"* banner with a **Start setup** link until you set it up. Fill in your own details there and save the generated `config.json` (step-by-step: [docs/user-guide.md](docs/user-guide.md)). The default provider PIN is **1234**: change it in Setup.
 > 2. **Anonymous usage counts are on by default.** Copies report anonymous event counts (never names, phone numbers or times) to the project maintainer. Clients and the setup page show a notice, and you can switch it off with `"telemetry": false` in `config.json`. Details: [docs/telemetry.md](docs/telemetry.md).
 
 - **Offer links** carry exactly the slots you chose. They expire after the last slot passes, or earlier if you set a time limit (2 hours to 7 days, or custom).
@@ -50,7 +50,7 @@ Step-by-step instructions for the person running the page (no coding needed) are
 
 1. Click **Use this template** to copy this repo to your GitHub account.
 2. In your copy: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Open your new site. It shows a notice that it is not set up yet and a **Start setup** button. Fill in your name, contact, logo (choose an image, no files to upload), colour, hours and time zone, tap **Preview my page** to see it, then save the generated `config.json` into the repo (a button opens it for editing on GitHub). Wait a minute for the site to redeploy. Later, open the provider page and tap **Setup** to change things (the default PIN is 1234).
+3. Open your new site. It shows the sample clinic with a *"this is a template"* banner and a **Start setup** button. Fill in your name, contact, logo (choose an image, no files to upload), colour, hours and time zone, tap **Preview my page** to see it, then save the generated `config.json` into the repo (a button opens it for editing on GitHub). Wait a minute for the site to redeploy. Later, open the provider page and tap **Setup** to change things (the default PIN is 1234).
 
 A filled-in example is in [examples/clinic.config.json](examples/clinic.config.json).
 

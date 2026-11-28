@@ -81,6 +81,22 @@ export async function requirePin(config, t) {
   });
 }
 
+/** True while the site still runs the shipped sample data. Setup's output never carries this flag. */
+export const isTemplate = (config) => config?.template === true;
+
+/** Shows the "this is a template, set it up" banner on a page that has #templateBanner. */
+export function showTemplateBanner(config, t) {
+  const el = document.getElementById('templateBanner');
+  if (!el || !isTemplate(config)) return;
+  el.textContent = '';
+  el.append(`${t('templateBanner')} `);
+  const a = document.createElement('a');
+  a.href = 'setup.html';
+  a.textContent = t('startSetup');
+  el.append(a);
+  el.hidden = false;
+}
+
 /** The page counts as set up once the Provider has a name and at least one way to be contacted. */
 export function needsSetup(config) {
   const p = config.provider || {};

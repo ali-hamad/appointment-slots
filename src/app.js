@@ -3,7 +3,7 @@
 //   - the home page: "Ask for an available time" (and, if the Provider allows it, "See open times")
 //   - a first-run prompt when nothing is configured yet
 // Either way the client ends with a prefilled WhatsApp / email message and a "did it send?" step.
-import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, loadBooked } from './common.js';
+import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, loadBooked, isTemplate, showTemplateBanner } from './common.js';
 import { generateSlots, groupByDate } from './slots.js';
 import { decodeOffer } from './offer.js';
 import { formatSlot, formatDay, formatTime, fillTemplate } from './messages.js';
@@ -35,6 +35,14 @@ async function main() {
     return;
   }
   $('homeSetup').hidden = true; // once configured, Setup is reached only from the provider page (PIN-protected)
+  if (isTemplate(config)) {
+    // The shipped sample data: say so on every page and offer the way in, until Setup has been run.
+    showTemplateBanner(config, t);
+    $('homeSetup').hidden = false;
+    $('homeSetup').classList.add('primary');
+    $('homeSetup').classList.remove('ghost');
+    $('homeSetup').textContent = t('startSetup');
+  }
   const tz = config.locale?.timeZone || 'UTC';
   const cc = config.locale?.defaultCountryCode || '';
   const provider = config.provider || {};

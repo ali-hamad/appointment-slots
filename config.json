@@ -1,9 +1,13 @@
 {
-  "_note": "BLANK TEMPLATE. Open setup.html on your site (or tap Start setup on the home page), fill in your details, then replace this file with the config.json it gives you. See docs/user-guide.md.",
+  "_note": "THIS IS A TEMPLATE with sample data (Dr. Sample / Sample Clinic). Open setup.html on your site (or tap Start setup), fill in your own details, then replace this file with the config.json it gives you. See docs/user-guide.md.",
+  "template": true,
   "provider": {
-    "name": "",
-    "whatsapp": "",
-    "email": "",
+    "name": {
+      "en": "Dr. Sample",
+      "ar": "د. سامبل"
+    },
+    "whatsapp": "+1 555 010 0000",
+    "email": "clinic@example.com",
     "pin": {
       "salt": "u2ReDIoLhRv57NqfCKejmg==",
       "hash": "VXjHa2uJApx+i8A8je6rCgsSennlETMtz01NKxvLiXY=",
@@ -11,10 +15,19 @@
     }
   },
   "brand": {
-    "title": "",
-    "tagline": "",
-    "description": "",
-    "logo": "",
+    "title": {
+      "en": "Sample Clinic",
+      "ar": "عيادة سامبل"
+    },
+    "tagline": {
+      "en": "Book your appointment in a minute",
+      "ar": "احجز موعدك في دقيقة"
+    },
+    "description": {
+      "en": "Pick a time that suits you and send your request on WhatsApp.",
+      "ar": "اختر الوقت المناسب وأرسل طلبك عبر واتساب."
+    },
+    "logo": "assets/logo.svg",
     "accent": "#0f766e"
   },
   "locale": {
@@ -24,7 +37,7 @@
       "ar"
     ],
     "timeZone": "UTC",
-    "defaultCountryCode": ""
+    "defaultCountryCode": "1"
   },
   "schedule": {
     "slotMinutes": 30,
@@ -62,13 +75,13 @@
           "18:00"
         ]
       ],
-      "fri": [],
       "sat": [
         [
           "09:00",
           "18:00"
         ]
-      ]
+      ],
+      "fri": []
     }
   },
   "publicPage": false,

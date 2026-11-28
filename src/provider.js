@@ -1,5 +1,5 @@
 // Provider tool: pick slots, add extra times, set link expiry, send the Offer by WhatsApp / email / share sheet.
-import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch, requirePin } from './common.js';
+import { ensureFresh, loadConfig, initShell, esc, msgTemplate, safeGet, safeSet, safeDel, copyText, needsSetup, backend, loadBooked, adminFetch, requirePin, showTemplateBanner } from './common.js';
 import { hasPin, verifyPin, DEFAULT_PIN } from './pin.js';
 import { initTelemetry, track } from './telemetry.js';
 import { generateSlots, groupByDate, expandRange, isFuture, zonedNow, addDays } from './slots.js';
@@ -19,6 +19,7 @@ async function main() {
   if (needsSetup(config)) { location.replace('setup.html'); return; }
   const { lang, t, providerName } = initShell(config);
   await requirePin(config, t);
+  showTemplateBanner(config, t);
   initTelemetry(config);
   track('provider-opened');
   // Nudge: no PIN at all, or still the shipped default.

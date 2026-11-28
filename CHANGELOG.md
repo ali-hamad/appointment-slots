@@ -18,7 +18,7 @@ First stable release.
 - **English and Arabic** (right-to-left) throughout.
 - **Optional Cloudflare admin mode:** save settings from the web page and mark booked times, with a password (`functions/api`, see `docs/deploy.md`).
 - **Anonymous usage counts for the maintainer**, on by default with a visible notice and an opt-out (`"telemetry": false`), plus `scripts/adoption-report.mjs`.
-- Default week Saturday to Thursday, 9:00 AM to 5:30 PM in half-hour slots. A blank template with a note to run setup.
+- Default week Saturday to Thursday, 9:00 AM to 5:30 PM in half-hour slots. The shipped `config.json` is a sample template (Dr. Sample) flagged `"template": true`: every page shows a "this is a template, set it up" banner until Setup has been run, and Setup starts from blank personal fields.
 
 ### Known limitations
 - Cloudflare admin mode was only tested against a local stand-in, not on real Cloudflare.

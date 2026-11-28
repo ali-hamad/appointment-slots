@@ -16,7 +16,7 @@ Replace `<you>` and `<repo>` below with your GitHub username and repository name
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 3. Open the **Actions** tab. If a banner asks you to enable workflows, tap **I understand my workflows, go ahead and enable them**.
 4. A new copy has not been deployed yet, so start it yourself: tap **Deploy to GitHub Pages** in the left list, then **Run workflow → Run workflow**. Wait about a minute and refresh until it shows a green tick. If it shows red, check that Pages is set to **GitHub Actions** (step 2) and tap **Re-run all jobs**.
-5. Your site address is `https://<you>.github.io/<repo>/`. Open it. The home page shows a notice that it is not set up yet; tap **Start setup**.
+5. Your site address is `https://<you>.github.io/<repo>/`. Open it. It shows a sample clinic ("Dr. Sample") with a banner saying it is a template; tap **Start setup** to replace the sample data with your own.
 
 ### 3. Fill in your details
 1. On your site, tap **Start setup** (or open `https://<you>.github.io/<repo>/setup.html`). The **Start setup** button only appears on a brand-new site; once your details are saved, setup is reached from your provider page.

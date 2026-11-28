@@ -55,6 +55,7 @@ export const en = {
     xAdded: '{n} times added.',
     setupNeededTitle: 'This page is not set up yet',
     setupNeededBody: 'Add your name, logo and contact details first. It takes about two minutes.',
+    templateBanner: 'This is a template with sample data.',
     startSetup: 'Start setup',
     welcome: 'Welcome! Fill this in once, check the preview, then save it. You can change it any time.',
     fLogoUpload: 'Logo or icon (choose an image)',

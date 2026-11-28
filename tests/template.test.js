@@ -1,31 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { needsSetup } from '../src/common.js';
+import { needsSetup, isTemplate } from '../src/common.js';
 import { verifyPin } from '../src/pin.js';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 
-test('the shipped config.json is a blank template that tells people to run setup', () => {
+test('the shipped config.json is the sample template, flagged and with a note to run setup', () => {
   const config = read('config.json');
-  assert.equal(needsSetup(config), true); // a new copy opens on "not set up yet"
+  assert.equal(isTemplate(config), true); // pages show the "this is a template" banner
+  assert.match(config._note, /template/i);
   assert.match(config._note, /setup/i);
-  assert.equal(config.provider.name, '');
-  assert.equal(config.provider.whatsapp, '');
-  assert.equal(config.provider.email, '');
+  assert.equal(needsSetup(config), false); // it is a working demo, not an empty shell
+  assert.equal(config.provider.name.en, 'Dr. Sample');
   assert.equal(config.publicPage, false);
   assert.notEqual(config.telemetry, false); // telemetry is documented as on by default
 });
 
-test('a blank copy can never send requests to a placeholder number', () => {
-  const text = JSON.stringify(read('config.json'));
-  assert.ok(!text.includes('555'), 'no fictional phone number');
-  assert.ok(!text.includes('example.com'), 'no placeholder email');
+test('the sample template only uses obviously fictional contact details', () => {
+  const { provider } = read('config.json');
+  assert.equal(provider.whatsapp, '+1 555 010 0000'); // reserved fictional number
+  assert.equal(provider.email, 'clinic@example.com');
 });
 
-test('the example clinic config is a complete, set-up site with the default PIN', async () => {
+test('a config produced by setup is not a template', () => {
+  assert.equal(isTemplate({ provider: { name: 'Dr. Real' } }), false);
+  assert.equal(isTemplate({ template: false }), false);
+  assert.equal(isTemplate(undefined), false);
+});
+
+test('the example clinic config is a complete site with the default PIN and is not a template', async () => {
   const config = read('examples/clinic.config.json');
   assert.equal(needsSetup(config), false);
+  assert.equal(isTemplate(config), false);
   assert.equal(await verifyPin('1234', config.provider.pin), true);
   assert.equal(typeof config.provider.name, 'object'); // bilingual
 });

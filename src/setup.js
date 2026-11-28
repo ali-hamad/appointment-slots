@@ -1,5 +1,5 @@
 // Setup form: edits a copy of config.json in the browser and lets the Provider save it to the repo.
-import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch, requirePin } from './common.js';
+import { ensureFresh, loadConfig, initShell, LOCALES, copyText, needsSetup, safeSet, backend, adminFetch, requirePin, isTemplate } from './common.js';
 import { DAY_KEYS, generateSlots } from './slots.js';
 import { initTelemetry, track, showTelemetryNote } from './telemetry.js';
 import { hashPin, verifyPin, hasPin, isValidPin, DEFAULT_PIN } from './pin.js';
@@ -37,7 +37,8 @@ async function main() {
   if (!(await ensureFresh())) return;
   const config = await loadConfig();
   const { t } = initShell(config);
-  const fresh = needsSetup(config);
+  const template = isTemplate(config); // sample data: start from blank personal fields
+  const fresh = needsSetup(config) || template;
   if (!fresh) await requirePin(config, t); // changing settings needs the PIN too
   initTelemetry(config);
   showTelemetryNote($('telemetryNote'), t('telemetrySetupNote'), t('learnMore'));
@@ -80,7 +81,7 @@ async function main() {
     const ar = $(id + 'Ar').value.trim();
     return en && ar ? { en, ar } : en || ar; // keep config.json simple when only one language is used
   };
-  fillPair('pName', config.provider?.name);
+  fillPair('pName', template ? '' : config.provider?.name);
 
   // --- PIN: there is always one. The default is 1234 until the Provider types their own.
   const existingPin = hasPin(config.provider?.pin) ? config.provider.pin : null;
@@ -105,10 +106,10 @@ async function main() {
     paintPinMsg(); update();
   });
   paintPinMsg();
-  $('pWa').value = config.provider?.whatsapp || '';
-  $('pEmail').value = config.provider?.email || '';
-  fillPair('bTitle', fresh && config.brand?.title === 'Book an appointment' ? '' : config.brand?.title);
-  fillPair('bTagline', config.brand?.tagline);
+  $('pWa').value = template ? '' : config.provider?.whatsapp || '';
+  $('pEmail').value = template ? '' : config.provider?.email || '';
+  fillPair('bTitle', template || (fresh && config.brand?.title === 'Book an appointment') ? '' : config.brand?.title);
+  fillPair('bTagline', template ? '' : config.brand?.tagline);
   $('bAccent').value = config.brand?.accent || '#0f766e';
   const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   $('lTz').value = fresh && (!config.locale?.timeZone || config.locale.timeZone === 'UTC') ? browserTz : config.locale?.timeZone || browserTz;
